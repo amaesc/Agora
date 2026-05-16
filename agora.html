@@ -1,0 +1,4789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÁGORA — Ciberdemocracia Chihuahua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================================
+     ÁGORA — Ciberdemocracia Chihuahua
+     MVP para Hackatón del Instituto Estatal Electoral de Chihuahua
+     ===================================================================== */
+
+  :root {
+    /* Paleta institucional */
+    --guinda: #9F2241;
+    --guinda-dark: #6E1A2E;
+    --guinda-darker: #4A1220;
+    --guinda-light: #C25879;
+    --guinda-soft: #F4E4EA;
+    --guinda-bg: #FBF6F8;
+
+    --oro: #C7A85B;
+    --oro-soft: #F5EFE0;
+
+    --negro: #15131A;
+    --gris-900: #2D2A33;
+    --gris-700: #525058;
+    --gris-500: #8B8990;
+    --gris-300: #D4D2D7;
+    --gris-200: #E8E6EB;
+    --gris-100: #F2F1F4;
+    --gris-50: #F9F8FA;
+    --blanco: #FFFFFF;
+
+    /* Semántica de votación */
+    --verde: #2D7D46;
+    --verde-soft: #E1F0E5;
+    --rojo: #B83232;
+    --rojo-soft: #F4DCDC;
+    --ambar: #B7791F;
+    --ambar-soft: #F6ECD4;
+
+    /* Layout */
+    --device-w: 390px;
+    --device-h: 844px;
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 22px;
+    --radius-xl: 28px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: var(--negro);
+    background: var(--gris-100);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ============== LAYOUT EXTERNO (showcase desktop) =================== */
+  .stage {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr;
+    background:
+      radial-gradient(ellipse at top left, rgba(159,34,65,0.08), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(199,168,91,0.08), transparent 50%),
+      linear-gradient(180deg, #FAF8F9 0%, #F2EEF0 100%);
+  }
+
+  @media (min-width: 1024px) {
+    .stage {
+      grid-template-columns: 1fr minmax(420px, 460px) 1fr;
+      align-items: center;
+      padding: 32px 24px;
+    }
+    .stage-info-left, .stage-info-right { padding: 32px; }
+  }
+
+  .stage-info-left, .stage-info-right { display: none; }
+
+  @media (min-width: 1024px) {
+    .stage-info-left, .stage-info-right {
+      display: block;
+      opacity: 0;
+    }
+    .stage-info-left.revealed, .stage-info-right.revealed {
+      animation: panel-fade-in 600ms ease forwards;
+    }
+  }
+  @keyframes panel-fade-in {
+    to { opacity: 1; }
+  }
+
+  /* Animación de entrada con stagger de hijos (sólo primer reveal) */
+  .info-content > *,
+  .info-content > div > * {
+    opacity: 1;
+  }
+  .revealing-first .info-content > *,
+  .revealing-first .info-content > div .feature-pill {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: child-reveal 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .revealing-first .info-content > *:nth-child(1) { animation-delay: 200ms; }
+  .revealing-first .info-content > *:nth-child(2) { animation-delay: 340ms; }
+  .revealing-first .info-content > *:nth-child(3) { animation-delay: 480ms; }
+  .revealing-first .info-content > *:nth-child(4) { animation-delay: 620ms; }
+  .revealing-first .info-content > *:nth-child(5) { animation-delay: 760ms; }
+  .revealing-first .info-content > *:nth-child(6) { animation-delay: 900ms; }
+  /* Pills internas */
+  .revealing-first .info-content > div .feature-pill:nth-child(1) { animation-delay: 720ms; }
+  .revealing-first .info-content > div .feature-pill:nth-child(2) { animation-delay: 800ms; }
+  .revealing-first .info-content > div .feature-pill:nth-child(3) { animation-delay: 880ms; }
+  .revealing-first .info-content > div .feature-pill:nth-child(4) { animation-delay: 960ms; }
+  .revealing-first .info-content > div .feature-pill:nth-child(5) { animation-delay: 1040ms; }
+  @keyframes child-reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Contenedor dinámico para transiciones suaves entre pantallas */
+  .info-content {
+    transition: opacity 380ms ease, transform 380ms ease;
+  }
+  .info-content.swapping {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .stage-info-left .eyebrow,
+  .stage-info-right .eyebrow {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--guinda);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stage-info-left .eyebrow::before,
+  .stage-info-right .eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 2px;
+    background: var(--guinda);
+  }
+  .stage-info-left h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 76px;
+    line-height: 0.95;
+    font-weight: 400;
+    margin-bottom: 32px;
+    color: var(--negro);
+    letter-spacing: -0.01em;
+  }
+  .stage-info-left h1 em { font-style: italic; color: var(--guinda); }
+  .stage-info-left p {
+    font-size: 22px;
+    line-height: 1.45;
+    color: var(--gris-700);
+    margin-bottom: 36px;
+    max-width: 440px;
+    font-weight: 400;
+  }
+  .feature-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 18px;
+    background: var(--blanco);
+    border: 1px solid var(--gris-200);
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gris-900);
+    margin: 0 9px 11px 0;
+  }
+  .feature-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--guinda); }
+
+  .stage-info-right h2.screen-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 52px;
+    line-height: 1.02;
+    font-weight: 400;
+    color: var(--negro);
+    margin-bottom: 18px;
+    letter-spacing: -0.01em;
+  }
+  .stage-info-right h2.screen-title em { font-style: italic; color: var(--guinda); }
+  .stage-info-right .screen-summary {
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--gris-700);
+    margin-bottom: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--gris-200);
+    font-weight: 400;
+  }
+  .feature-block {
+    border-left: 2.5px solid var(--guinda);
+    padding-left: 22px;
+    margin-bottom: 30px;
+  }
+  .stage-info-right h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--negro);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    line-height: 1.2;
+  }
+  .stage-info-right h3 .feature-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--guinda-soft);
+    color: var(--guinda);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .stage-info-right h3 .feature-icon svg { width: 19px; height: 19px; }
+  .stage-info-right p {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--gris-700);
+    margin-bottom: 0;
+    padding-left: 48px;
+    font-weight: 400;
+  }
+
+  /* ============== PANTALLA DE CARGA (dentro del teléfono) ============= */
+  .boot {
+    position: absolute;
+    inset: 0;
+    z-index: 300;
+    background:
+      radial-gradient(ellipse at 50% 25%, rgba(199,168,91,0.15), transparent 60%),
+      linear-gradient(160deg, #6E1A2E 0%, #9F2241 55%, #4A1220 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--blanco);
+    overflow: hidden;
+    transition: opacity 700ms ease, visibility 0s linear 700ms;
+  }
+  .boot.fade-out {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .boot-pattern {
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 16px);
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .boot-tri-wrap {
+    width: 110px;
+    height: 110px;
+    margin-bottom: 32px;
+    position: relative;
+    opacity: 0;
+    transform: scale(0.4) translateY(-30px);
+    animation: tri-enter 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 100ms forwards;
+  }
+  .boot-tri-wrap::before {
+    /* Halo dorado suave detrás del triángulo */
+    content: '';
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(circle, rgba(199,168,91,0.22), transparent 65%);
+    border-radius: 50%;
+    z-index: -1;
+    animation: tri-halo 2.8s ease-in-out infinite;
+  }
+  .boot-tri-svg {
+    width: 100%;
+    height: 100%;
+    color: var(--blanco);
+    transform-origin: 50% 50%;
+    /* Rotación 180° representando el traspaso del poder de los representantes al pueblo */
+    animation: tri-flip 1100ms cubic-bezier(0.77, 0, 0.175, 1) 900ms forwards;
+  }
+  .boot-tri-svg path {
+    fill: currentColor;
+  }
+  @keyframes tri-enter {
+    from { opacity: 0; transform: scale(0.4) translateY(-30px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes tri-flip {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(180deg); }
+  }
+  @keyframes tri-halo {
+    0%, 100% { opacity: 0.5; transform: scale(0.95); }
+    50%      { opacity: 1; transform: scale(1.12); }
+  }
+
+  .boot-word {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    color: var(--blanco);
+    display: flex;
+    gap: 3px;
+  }
+  .boot-word span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: boot-letter-in 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  /* Las letras entran DESPUÉS de la rotación (rotación termina a ~2000ms) */
+  .boot-word span:nth-child(1) { animation-delay: 2000ms; }
+  .boot-word span:nth-child(2) { animation-delay: 2090ms; }
+  .boot-word span:nth-child(3) { animation-delay: 2180ms; }
+  .boot-word span:nth-child(4) { animation-delay: 2270ms; }
+  .boot-word span:nth-child(5) { animation-delay: 2360ms; }
+  @keyframes boot-letter-in {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .boot-tagline {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: boot-fade-up 600ms ease 2550ms forwards;
+  }
+  @keyframes boot-fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .boot-progress {
+    width: 120px;
+    height: 2px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    opacity: 0;
+    animation: boot-fade-up 500ms ease 2750ms forwards;
+  }
+  .boot-progress::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--oro), transparent);
+    width: 50%;
+    border-radius: 2px;
+    animation: boot-bar 1.6s ease-in-out infinite;
+  }
+  @keyframes boot-bar {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(300%); }
+  }
+
+  .boot-footer {
+    position: absolute;
+    bottom: 28px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    opacity: 0;
+    animation: boot-fade-up 600ms ease 2900ms forwards;
+  }
+
+  /* Pausamos las animaciones del boot hasta que el usuario interactúe */
+  .boot-tri-wrap,
+  .boot-tri-wrap::before,
+  .boot-tri-svg,
+  .boot-word span,
+  .boot-tagline,
+  .boot-progress,
+  .boot-progress::after,
+  .boot-footer {
+    animation-play-state: paused;
+  }
+  .boot.run .boot-tri-wrap,
+  .boot.run .boot-tri-wrap::before,
+  .boot.run .boot-tri-svg,
+  .boot.run .boot-word span,
+  .boot.run .boot-tagline,
+  .boot.run .boot-progress,
+  .boot.run .boot-progress::after,
+  .boot.run .boot-footer {
+    animation-play-state: running;
+  }
+
+  /* ============== START OVERLAY (desbloqueo de audio) ================ */
+  .start-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 400;
+    background: linear-gradient(160deg, #4A1220 0%, #6E1A2E 55%, #4A1220 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--blanco);
+    transition: opacity 500ms ease;
+    overflow: hidden;
+  }
+  .start-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 16px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 16px);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .start-overlay.dismissed {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .start-content {
+    text-align: center;
+    z-index: 1;
+    padding: 0 24px;
+  }
+  .start-tri-svg {
+    width: 56px;
+    height: 56px;
+    color: var(--blanco);
+    margin: 0 auto 18px;
+    display: block;
+    animation: start-float 2.5s ease-in-out infinite;
+  }
+  .start-tri-svg path { fill: currentColor; }
+  .start-brand {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .start-subbrand {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 48px;
+  }
+  .start-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 22px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    backdrop-filter: blur(10px);
+    animation: start-cta-pulse 2.2s ease-in-out infinite;
+  }
+  .start-cta-icon {
+    width: 14px;
+    height: 14px;
+    color: var(--oro);
+  }
+  .start-cta-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--oro);
+    animation: start-dot-pulse 1.4s ease-in-out infinite;
+  }
+  .start-hint {
+    margin-top: 28px;
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0.45;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .start-hint svg { width: 11px; height: 11px; }
+  @keyframes start-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+  @keyframes start-cta-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(199,168,91,0.3); }
+    50%      { box-shadow: 0 0 0 8px rgba(199,168,91,0); }
+  }
+  @keyframes start-dot-pulse {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50%      { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* ============== MUTE TOGGLE ========================================= */
+  .mute-toggle {
+    position: absolute;
+    top: 56px;
+    right: 16px;
+    z-index: 250;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--gris-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--guinda);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 300ms ease, visibility 0s linear 300ms, transform 200ms ease;
+  }
+  .mute-toggle.visible {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 300ms ease, transform 200ms ease;
+  }
+  .mute-toggle:active {
+    transform: scale(0.92);
+  }
+  .mute-toggle svg { width: 15px; height: 15px; }
+  .mute-toggle .mute-off { display: none; }
+  .mute-toggle.muted .mute-on { display: none; }
+  .mute-toggle.muted .mute-off { display: block; }
+  .mute-toggle.muted {
+    color: var(--gris-500);
+    background: var(--gris-100);
+  }
+
+  /* ============== DEVICE FRAME ======================================== */
+  .device {
+    width: var(--device-w);
+    height: var(--device-h);
+    margin: 0 auto;
+    background: var(--negro);
+    border-radius: 56px;
+    padding: 14px;
+    box-shadow:
+      0 0 0 1.5px #2A2730,
+      0 30px 80px -20px rgba(0,0,0,0.45),
+      0 60px 120px -40px rgba(159,34,65,0.25);
+    position: relative;
+  }
+  .device-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--blanco);
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .notch {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 32px;
+    background: var(--negro);
+    border-radius: 100px;
+    z-index: 200;
+  }
+
+  @media (max-width: 480px) {
+    .stage { padding: 0; }
+    .device {
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+    .device-screen { border-radius: 0; }
+    .notch { display: none; }
+  }
+
+  /* ============== STATUS BAR ========================================== */
+  .status-bar {
+    height: 50px;
+    padding: 16px 28px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: var(--negro);
+  }
+  .status-bar.dark { color: var(--blanco); }
+  .status-right { display: flex; gap: 5px; align-items: center; }
+
+  /* ============== SCREENS ============================================= */
+  .screen-container {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--blanco);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+    padding-bottom: 90px;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { opacity: 1; pointer-events: auto; }
+  .screen.no-nav { padding-bottom: 0; }
+
+  /* ============== BOTTOM NAVIGATION =================================== */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--gris-200);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 8px 0 16px;
+    z-index: 100;
+  }
+  .bottom-nav.hidden { display: none; }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--gris-500);
+    transition: color 200ms;
+    padding: 4px;
+  }
+  .nav-item.active { color: var(--guinda); }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* ============== HEADER COMÚN ======================================== */
+  .top-header {
+    padding: 8px 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .top-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .back-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--gris-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    flex-shrink: 0;
+  }
+  .back-btn svg { width: 18px; height: 18px; }
+
+  /* ====================================================================
+     SCREEN: SPLASH / LOGIN
+     ==================================================================== */
+  .splash {
+    background:
+      radial-gradient(circle at 80% 10%, rgba(199,168,91,0.18), transparent 50%),
+      linear-gradient(165deg, var(--guinda-darker) 0%, var(--guinda) 55%, var(--guinda-dark) 100%);
+    color: var(--blanco);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-bottom: 0 !important;
+  }
+  .splash-pattern {
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image:
+      radial-gradient(circle, var(--blanco) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+  .splash-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 32px 32px;
+    position: relative;
+    z-index: 1;
+  }
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .brand-mark .logo-mask {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-mark .logo-mask svg { width: 28px; height: 28px; color: var(--guinda); }
+  .brand-mark .brand-text {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--oro);
+  }
+  .hero-sub {
+    font-size: 16px;
+    line-height: 1.5;
+    opacity: 0.85;
+    margin-bottom: 24px;
+    max-width: 280px;
+  }
+  .privacy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+    padding: 10px 16px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .privacy-badge svg { width: 14px; height: 14px; }
+
+  .splash-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .btn {
+    width: 100%;
+    height: 54px;
+    border-radius: 16px;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 100ms;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--blanco); color: var(--guinda); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--blanco);
+    border: 1.5px solid rgba(255,255,255,0.4);
+  }
+  .btn-dark { background: var(--negro); color: var(--blanco); }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--gris-300);
+    color: var(--negro);
+  }
+
+  /* ====================================================================
+     SCREEN: LOGIN FORM
+     ==================================================================== */
+  .login-screen {
+    padding: 28px 24px 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .login-back {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--gris-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    border: none;
+    cursor: pointer;
+  }
+  .login-back svg { width: 18px; height: 18px; }
+  .login-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .login-sub {
+    font-size: 14px;
+    color: var(--gris-500);
+    margin-bottom: 32px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gris-700);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+  .field-input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border: 1.5px solid var(--gris-200);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    background: var(--gris-50);
+    color: var(--negro);
+    transition: border-color 150ms, background 150ms;
+  }
+  .field-input:focus {
+    outline: none;
+    border-color: var(--guinda);
+    background: var(--blanco);
+  }
+  .field-input::placeholder { color: var(--gris-500); }
+
+  .forgot-link {
+    display: block;
+    text-align: right;
+    font-size: 13px;
+    color: var(--guinda);
+    font-weight: 600;
+    margin-bottom: 24px;
+    cursor: pointer;
+  }
+  .biometric-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .biometric-row::before, .biometric-row::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gris-200);
+  }
+  .biometric-row span {
+    font-size: 11px;
+    color: var(--gris-500);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .biometric-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--gris-100);
+    border: none;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .biometric-btn svg { width: 28px; height: 28px; color: var(--guinda); }
+
+  .register-link {
+    text-align: center;
+    font-size: 14px;
+    color: var(--gris-700);
+    margin-top: auto;
+    padding-bottom: 32px;
+  }
+  .register-link a { color: var(--guinda); font-weight: 700; cursor: pointer; }
+
+  /* ====================================================================
+     SCREEN: REGISTRO
+     ==================================================================== */
+  .register-screen {
+    padding: 28px 24px 32px;
+  }
+  .ine-scan-card {
+    background: linear-gradient(135deg, var(--guinda) 0%, var(--guinda-dark) 100%);
+    color: var(--blanco);
+    padding: 20px;
+    border-radius: 18px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ine-scan-card::after {
+    content: '';
+    position: absolute;
+    right: -40px; bottom: -40px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle, rgba(199,168,91,0.3), transparent 70%);
+    border-radius: 50%;
+  }
+  .ine-scan-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 1;
+  }
+  .ine-scan-card p {
+    font-size: 12px;
+    opacity: 0.9;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .scan-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blanco);
+    color: var(--guinda);
+    padding: 10px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+  }
+  .scan-btn svg { width: 16px; height: 16px; }
+
+  .divider-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: var(--gris-500);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .divider-or::before, .divider-or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gris-200);
+  }
+
+  .password-hint {
+    font-size: 11px;
+    color: var(--gris-500);
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* ====================================================================
+     SCREEN: HOME
+     ==================================================================== */
+  .home-header {
+    padding: 12px 20px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .home-greeting {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .home-greeting .anon-icon {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--guinda-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .home-greeting .anon-icon svg { width: 20px; height: 20px; color: var(--guinda); }
+  .home-greeting .greet-text small {
+    font-size: 11px;
+    color: var(--gris-500);
+    display: block;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .home-greeting .greet-text strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--negro);
+  }
+  .home-bell {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--gris-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+  }
+  .home-bell svg { width: 18px; height: 18px; }
+  .home-bell .badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 8px; height: 8px;
+    background: var(--guinda);
+    border-radius: 50%;
+    border: 2px solid var(--gris-100);
+  }
+
+  .seccion-tag {
+    margin: 0 20px 20px;
+    padding: 10px 14px;
+    background: var(--guinda-bg);
+    border: 1px solid var(--guinda-soft);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .seccion-tag svg { width: 16px; height: 16px; color: var(--guinda); flex-shrink: 0; }
+  .seccion-tag .stag-text {
+    flex: 1;
+    font-size: 12px;
+    color: var(--gris-700);
+  }
+  .seccion-tag .stag-text strong { color: var(--guinda); font-weight: 700; }
+
+  /* Hero carousel - Congreso */
+  .hero-carousel {
+    margin: 0 20px 24px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--guinda-darker), var(--guinda));
+    position: relative;
+    aspect-ratio: 16/11;
+  }
+  .hero-carousel-content {
+    position: absolute;
+    inset: 0;
+    padding: 18px;
+    color: var(--blanco);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 2;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+  .hero-eyebrow .live-dot {
+    width: 6px; height: 6px;
+    background: #5DD178;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.15); }
+  }
+  .hero-title-2 {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-top: 6px;
+  }
+  .hero-vote-result {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+  }
+  .hero-vote-result .v-item { display: flex; align-items: center; gap: 5px; }
+  .hero-vote-result .v-dot {
+    width: 8px; height: 8px;
+    border-radius: 2px;
+  }
+  .hero-vote-result .v-dot.fav { background: #5DD178; }
+  .hero-vote-result .v-dot.con { background: #FF8080; }
+  .hero-vote-result .v-dot.abs { background: #E5C272; }
+
+  /* Mini congreso SVG */
+  .mini-congreso {
+    position: absolute;
+    right: -10px;
+    bottom: -20px;
+    width: 220px;
+    height: 140px;
+    opacity: 0.6;
+    z-index: 1;
+  }
+
+  .carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .carousel-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+  }
+  .carousel-dots span.active {
+    width: 18px;
+    border-radius: 100px;
+    background: var(--blanco);
+  }
+
+  /* Accesos rápidos */
+  .section-title {
+    padding: 0 20px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .section-title h2 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .section-title a {
+    font-size: 12px;
+    color: var(--guinda);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .quick-actions {
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .qa-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .qa-icon {
+    width: 56px; height: 56px;
+    border-radius: 18px;
+    background: var(--guinda-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--guinda);
+  }
+  .qa-item:nth-child(2) .qa-icon { background: var(--oro-soft); color: var(--oro); }
+  .qa-item:nth-child(3) .qa-icon { background: var(--verde-soft); color: var(--verde); }
+  .qa-item:nth-child(4) .qa-icon { background: var(--gris-100); color: var(--gris-700); }
+  .qa-icon svg { width: 24px; height: 24px; }
+  .qa-item span {
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.2;
+    color: var(--gris-700);
+  }
+
+  /* Trending initiatives */
+  .initiative-card {
+    margin: 0 20px 12px;
+    padding: 16px;
+    background: var(--blanco);
+    border: 1px solid var(--gris-200);
+    border-radius: 18px;
+    cursor: pointer;
+    transition: border-color 200ms, transform 100ms;
+  }
+  .initiative-card:active { transform: scale(0.99); }
+  .initiative-card:hover { border-color: var(--guinda-light); }
+  .ic-tags {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .ic-tag {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    background: var(--guinda-soft);
+    color: var(--guinda-dark);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .ic-tag.live { background: var(--verde-soft); color: var(--verde); display: inline-flex; align-items: center; gap: 4px; }
+  .ic-tag.live::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--verde); animation: pulse 1.5s infinite;
+  }
+  .ic-tag.cerrado { background: var(--gris-100); color: var(--gris-700); }
+  .ic-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 6px;
+    color: var(--negro);
+  }
+  .ic-meta {
+    font-size: 11px;
+    color: var(--gris-500);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ic-meta::before {
+    content: '';
+    width: 3px; height: 3px;
+    background: var(--gris-300);
+    border-radius: 50%;
+  }
+  .ic-meta:first-of-type::before { display: none; }
+  .ic-progress {
+    display: flex;
+    height: 6px;
+    border-radius: 100px;
+    overflow: hidden;
+    background: var(--gris-100);
+    margin-bottom: 8px;
+  }
+  .ic-progress .seg.fav { background: var(--verde); }
+  .ic-progress .seg.con { background: var(--rojo); }
+  .ic-progress .seg.abs { background: var(--ambar); }
+  .ic-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--gris-700);
+  }
+  .ic-stats span { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+  .ic-stats .dot {
+    width: 7px; height: 7px;
+    border-radius: 2px;
+  }
+  .ic-stats .dot.fav { background: var(--verde); }
+  .ic-stats .dot.con { background: var(--rojo); }
+  .ic-stats .dot.abs { background: var(--ambar); }
+
+  /* ====================================================================
+     SCREEN: INICIATIVA DETALLE
+     ==================================================================== */
+  .detail-hero {
+    padding: 12px 20px 20px;
+    background: linear-gradient(180deg, var(--guinda-bg) 0%, var(--blanco) 100%);
+    border-bottom: 1px solid var(--gris-200);
+  }
+  .detail-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .header-icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--blanco);
+    border: 1px solid var(--gris-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .header-icon-btn svg { width: 16px; height: 16px; }
+
+  .detail-tags {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .detail-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    line-height: 1.1;
+    font-weight: 400;
+    margin-bottom: 12px;
+    color: var(--negro);
+  }
+  .detail-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--gris-700);
+  }
+  .detail-meta div { display: flex; align-items: center; gap: 5px; }
+  .detail-meta svg { width: 12px; height: 12px; color: var(--guinda); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 14px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--gris-200);
+    background: var(--blanco);
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 8px 14px;
+    border-radius: 100px;
+    background: var(--gris-100);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gris-700);
+    cursor: pointer;
+    white-space: nowrap;
+    border: none;
+    transition: all 200ms;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab.active {
+    background: var(--negro);
+    color: var(--blanco);
+  }
+  .tab svg { width: 13px; height: 13px; }
+
+  /* Tab content */
+  .tab-panel {
+    padding: 20px;
+    display: none;
+  }
+  .tab-panel.active { display: block; }
+
+  /* AI Summary */
+  .ai-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(120deg, var(--oro), #B8975A);
+    color: var(--blanco);
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+  .ai-tag svg { width: 12px; height: 12px; }
+
+  .summary-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--gris-900);
+  }
+  .summary-text p { margin-bottom: 12px; }
+  .summary-text strong { color: var(--guinda-dark); }
+  .summary-text .pull-quote {
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--negro);
+    border-left: 3px solid var(--guinda);
+    padding-left: 14px;
+    margin: 20px 0;
+  }
+
+  .key-points {
+    background: var(--gris-50);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 20px;
+  }
+  .key-points h4 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gris-700);
+    margin-bottom: 12px;
+  }
+  .key-point {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .key-point:last-child { margin-bottom: 0; }
+  .key-point .num {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    background: var(--guinda);
+    color: var(--blanco);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* Audio podcast player */
+  .podcast-player {
+    background: linear-gradient(135deg, var(--negro), var(--gris-900));
+    color: var(--blanco);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .pp-header {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .pp-cover {
+    width: 64px; height: 64px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--guinda), var(--oro));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pp-cover svg { width: 28px; height: 28px; }
+  .pp-info { flex: 1; min-width: 0; }
+  .pp-info small { font-size: 10px; opacity: 0.6; letter-spacing: 0.1em; text-transform: uppercase; }
+  .pp-info h4 { font-size: 14px; font-weight: 700; margin: 4px 0; line-height: 1.3; }
+  .pp-info p { font-size: 11px; opacity: 0.7; }
+
+  .pp-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    margin-bottom: 14px;
+    opacity: 0.9;
+  }
+  .pp-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pp-bar-fill {
+    width: 35%;
+    height: 100%;
+    background: var(--oro);
+    border-radius: 100px;
+    position: relative;
+  }
+  .pp-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: -5px; top: 50%;
+    width: 10px; height: 10px;
+    background: var(--blanco);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  .pp-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+  }
+  .pp-btn {
+    background: transparent;
+    border: none;
+    color: var(--blanco);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+  }
+  .pp-btn.main {
+    width: 52px; height: 52px;
+    background: var(--blanco);
+    color: var(--negro);
+    border-radius: 50%;
+    opacity: 1;
+  }
+  .pp-btn svg { width: 22px; height: 22px; }
+  .pp-btn.main svg { width: 24px; height: 24px; }
+
+  .pp-speed {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .pp-speed button {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: var(--blanco);
+    padding: 5px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pp-speed button.active { background: var(--oro); color: var(--negro); }
+
+  /* Visual diagram tab */
+  .visual-card {
+    background: var(--gris-50);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .visual-card h4 {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gris-700);
+    margin-bottom: 14px;
+  }
+  .flow-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .flow-node {
+    background: var(--blanco);
+    border: 1.5px solid var(--gris-200);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .flow-node.highlight {
+    border-color: var(--guinda);
+    background: var(--guinda-bg);
+  }
+  .flow-arrow {
+    height: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--gris-300);
+  }
+  .flow-arrow svg { width: 14px; height: 14px; }
+  .flow-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--guinda-soft);
+    color: var(--guinda);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .flow-icon svg { width: 18px; height: 18px; }
+  .flow-text { flex: 1; }
+  .flow-text strong { display: block; font-size: 13px; font-weight: 700; }
+  .flow-text small { font-size: 11px; color: var(--gris-700); }
+
+  /* Translate */
+  .translate-tab .lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lang-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--gris-200);
+    border-radius: 14px;
+    cursor: pointer;
+    background: var(--blanco);
+    transition: all 200ms;
+  }
+  .lang-item.active {
+    border-color: var(--guinda);
+    background: var(--guinda-bg);
+  }
+  .lang-flag {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--gris-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    font-weight: 700;
+    color: var(--guinda);
+  }
+  .lang-item.active .lang-flag { background: var(--guinda); color: var(--blanco); }
+  .lang-info { flex: 1; }
+  .lang-info strong { display: block; font-size: 14px; font-weight: 700; }
+  .lang-info small { font-size: 11px; color: var(--gris-500); }
+  .lang-check {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gris-300);
+    flex-shrink: 0;
+  }
+  .lang-item.active .lang-check {
+    background: var(--guinda);
+    border-color: var(--guinda);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lang-item.active .lang-check::after {
+    content: '';
+    width: 10px;
+    height: 8px;
+    background-color: var(--blanco);
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5 9-11'/></svg>") center / contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12l5 5 9-11'/></svg>") center / contain no-repeat;
+  }
+
+  /* Search Tab - Gemini-style */
+  .search-input-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+  .search-input {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px 0 44px;
+    border: 1.5px solid var(--gris-200);
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--gris-50);
+  }
+  .search-input:focus { outline: none; border-color: var(--guinda); background: var(--blanco); }
+  .search-icon {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--gris-500);
+  }
+  .search-icon svg { width: 18px; height: 18px; display: block; }
+
+  .ai-answer {
+    background: linear-gradient(135deg, var(--guinda-bg), var(--blanco));
+    border: 1px solid var(--guinda-soft);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .ai-answer .ai-tag { margin-bottom: 10px; }
+  .ai-answer p {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--gris-900);
+  }
+
+  .citation {
+    background: var(--blanco);
+    border-left: 3px solid var(--guinda);
+    padding: 10px 14px;
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--gris-900);
+  }
+  .citation small {
+    display: block;
+    font-size: 10px;
+    color: var(--guinda);
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ====================================================================
+     VOTACIÓN ANÓNIMA BAR (floating)
+     ==================================================================== */
+  .vote-cta-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--blanco);
+    border-top: 1px solid var(--gris-200);
+    padding: 14px 20px;
+    margin: 0 -20px -20px;
+  }
+  .vote-anon-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--gris-700);
+  }
+  .vote-anon-row svg { width: 14px; height: 14px; color: var(--verde); }
+  .vote-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .vote-btn {
+    height: 56px;
+    border-radius: 14px;
+    border: 1.5px solid var(--gris-200);
+    background: var(--blanco);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gris-700);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    transition: all 200ms;
+  }
+  .vote-btn svg { width: 22px; height: 22px; }
+  .vote-btn:hover { transform: translateY(-1px); }
+  .vote-btn.fav:hover, .vote-btn.fav.active {
+    border-color: var(--verde);
+    background: var(--verde-soft);
+    color: var(--verde);
+  }
+  .vote-btn.con:hover, .vote-btn.con.active {
+    border-color: var(--rojo);
+    background: var(--rojo-soft);
+    color: var(--rojo);
+  }
+  .vote-btn.abs:hover, .vote-btn.abs.active {
+    border-color: var(--ambar);
+    background: var(--ambar-soft);
+    color: var(--ambar);
+  }
+
+  /* ====================================================================
+     SCREEN: REPRESENTANTES
+     ==================================================================== */
+  .filter-pills {
+    padding: 0 20px 14px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .filter-pill {
+    padding: 7px 12px;
+    border-radius: 100px;
+    border: 1.5px solid var(--gris-200);
+    background: var(--blanco);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--gris-700);
+  }
+  .filter-pill.active {
+    background: var(--negro);
+    color: var(--blanco);
+    border-color: var(--negro);
+  }
+
+  .rep-card {
+    margin: 0 20px 12px;
+    padding: 16px;
+    background: var(--blanco);
+    border: 1px solid var(--gris-200);
+    border-radius: 18px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .rep-avatar {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--guinda), var(--guinda-dark));
+    flex-shrink: 0;
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    font-family: 'Instrument Serif', serif;
+    position: relative;
+  }
+  .rep-avatar.morena { background: linear-gradient(135deg, #6E1A2E, #4A1220); }
+  .rep-avatar.pan { background: linear-gradient(135deg, #0D4E8C, #082F54); }
+  .rep-avatar.pri { background: linear-gradient(135deg, #1E7B3A, #0F4A20); }
+  .rep-avatar.mc { background: linear-gradient(135deg, #DD7A0C, #A45607); }
+  .rep-avatar.pt { background: linear-gradient(135deg, #C8242C, #7A1418); }
+  .rep-avatar.pvem { background: linear-gradient(135deg, #3D9B3D, #1F5F1F); }
+  .rep-avatar .party-badge {
+    position: absolute;
+    bottom: -4px; right: -4px;
+    background: var(--blanco);
+    border-radius: 50%;
+    width: 22px; height: 22px;
+    font-size: 9px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--negro);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .rep-info { flex: 1; min-width: 0; }
+  .rep-info h3 {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .rep-info .rep-role {
+    font-size: 11px;
+    color: var(--gris-500);
+    margin-bottom: 6px;
+  }
+  .rep-match {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--guinda-bg);
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--guinda);
+  }
+  .rep-match svg { width: 10px; height: 10px; }
+  .rep-card .chevron {
+    color: var(--gris-300);
+    flex-shrink: 0;
+  }
+
+  /* ====================================================================
+     SCREEN: COINCIDENCIA
+     ==================================================================== */
+  .coin-hero {
+    margin: 0 20px 20px;
+    background: linear-gradient(160deg, var(--guinda), var(--guinda-dark));
+    border-radius: 22px;
+    padding: 24px;
+    color: var(--blanco);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .coin-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 16px 16px;
+    pointer-events: none;
+  }
+  .coin-hero small {
+    display: block;
+    font-size: 11px;
+    opacity: 0.8;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .coin-circle {
+    width: 140px; height: 140px;
+    margin: 0 auto 12px;
+    position: relative;
+  }
+  .coin-circle svg { transform: rotate(-90deg); }
+  .coin-circle .coin-pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Instrument Serif', serif;
+  }
+  .coin-circle .coin-pct strong {
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .coin-circle .coin-pct small {
+    font-size: 10px;
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+  }
+  .coin-hero p {
+    font-size: 13px;
+    opacity: 0.85;
+    line-height: 1.4;
+    position: relative;
+  }
+
+  /* Comparison list */
+  .compare-row {
+    margin: 0 20px 10px;
+    background: var(--blanco);
+    border: 1px solid var(--gris-200);
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .compare-row-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .compare-row-head .mini-avatar {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--guinda), var(--guinda-dark));
+    color: var(--blanco);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'Instrument Serif', serif;
+  }
+  .compare-row-head .mini-avatar.morena { background: linear-gradient(135deg, #6E1A2E, #4A1220); }
+  .compare-row-head .mini-avatar.pan { background: linear-gradient(135deg, #0D4E8C, #082F54); }
+  .compare-row-head .mini-avatar.pri { background: linear-gradient(135deg, #1E7B3A, #0F4A20); }
+  .compare-row-head .mini-avatar.mc { background: linear-gradient(135deg, #DD7A0C, #A45607); }
+  .compare-row-head .mini-avatar.pt { background: linear-gradient(135deg, #C8242C, #7A1418); }
+  .compare-row-head .mini-avatar.pvem { background: linear-gradient(135deg, #3D9B3D, #1F5F1F); }
+  .compare-info { flex: 1; min-width: 0; }
+  .compare-info strong { font-size: 13px; display: block; line-height: 1.2; }
+  .compare-info small { font-size: 11px; color: var(--gris-500); }
+  .compare-pct {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    color: var(--guinda);
+    line-height: 1;
+  }
+  .compare-bar {
+    display: grid;
+    grid-template-columns: 1fr 70px 1fr;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--gris-500);
+  }
+  .bar-graphic {
+    height: 8px;
+    background: var(--gris-100);
+    border-radius: 100px;
+    grid-column: span 3;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .bar-graphic .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--guinda), var(--guinda-light));
+    border-radius: 100px;
+  }
+  .compare-bar > span:first-child { text-align: left; }
+  .compare-bar > span:last-child { text-align: right; }
+  .compare-bar .same {
+    text-align: center;
+    font-weight: 700;
+    color: var(--verde);
+    font-size: 11px;
+  }
+
+  /* ====================================================================
+     SCREEN: CONGRESO INTERACTIVO
+     ==================================================================== */
+  .congreso-screen {
+    padding: 0 0 20px;
+  }
+  .congreso-intro {
+    padding: 0 20px 16px;
+  }
+  .congreso-intro h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .congreso-intro p {
+    font-size: 12px;
+    color: var(--gris-700);
+    line-height: 1.5;
+  }
+
+  .congreso-wrap {
+    padding: 20px;
+    background: var(--gris-50);
+    border-radius: 20px;
+    margin: 0 20px 16px;
+  }
+
+  .congreso-tooltip {
+    position: absolute;
+    background: var(--negro);
+    color: var(--blanco);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 11px;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms;
+    transform: translate(-50%, -110%);
+    min-width: 140px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+  .congreso-tooltip strong { display: block; margin-bottom: 2px; }
+  .congreso-tooltip .tt-meta { opacity: 0.7; font-size: 10px; margin-bottom: 4px; }
+  .congreso-tooltip .tt-vote {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .congreso-tooltip .tt-vote.fav { background: var(--verde); }
+  .congreso-tooltip .tt-vote.con { background: var(--rojo); }
+  .congreso-tooltip .tt-vote.abs { background: var(--ambar); color: var(--negro); }
+
+  .seat {
+    cursor: pointer;
+    transition: transform 150ms, opacity 150ms;
+  }
+  .seat:hover { transform: scale(1.4); }
+  .seat.fav { fill: var(--verde); }
+  .seat.con { fill: var(--rojo); }
+  .seat.abs { fill: var(--ambar); }
+  .seat.ausente { fill: var(--gris-300); }
+
+  .congreso-legend {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 16px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--gris-700);
+  }
+  .legend-item .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .legend-item .dot.fav { background: var(--verde); }
+  .legend-item .dot.con { background: var(--rojo); }
+  .legend-item .dot.abs { background: var(--ambar); }
+  .legend-item .dot.aus { background: var(--gris-300); }
+
+  .vote-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin: 0 20px 16px;
+  }
+  .vs-card {
+    background: var(--blanco);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid var(--gris-200);
+  }
+  .vs-card strong {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    line-height: 1;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .vs-card.fav strong { color: var(--verde); }
+  .vs-card.con strong { color: var(--rojo); }
+  .vs-card.abs strong { color: var(--ambar); }
+  .vs-card small {
+    font-size: 10px;
+    color: var(--gris-500);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ====================================================================
+     SCREEN: PERFIL
+     ==================================================================== */
+  .perfil-screen {
+    padding: 0 0 32px;
+  }
+  .perfil-header {
+    padding: 20px;
+    background: linear-gradient(160deg, var(--guinda) 0%, var(--guinda-dark) 100%);
+    color: var(--blanco);
+    border-radius: 0 0 28px 28px;
+    margin-bottom: 16px;
+    text-align: center;
+    position: relative;
+  }
+  .perfil-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border-radius: 0 0 28px 28px;
+    pointer-events: none;
+  }
+  .perfil-anon-icon {
+    width: 80px; height: 80px;
+    margin: 16px auto 14px;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .perfil-anon-icon svg { width: 40px; height: 40px; }
+  .perfil-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 4px;
+    position: relative;
+  }
+  .perfil-header p {
+    font-size: 12px;
+    opacity: 0.8;
+    position: relative;
+  }
+
+  .perfil-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    padding: 0 20px 20px;
+  }
+  .perfil-stat {
+    background: var(--gris-50);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .perfil-stat strong {
+    font-family: 'Instrument Serif', serif;
+    font-size: 24px;
+    color: var(--guinda);
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .perfil-stat small {
+    font-size: 10px;
+    color: var(--gris-700);
+    line-height: 1.2;
+    display: block;
+  }
+
+  .perfil-menu {
+    padding: 0 20px;
+  }
+  .perfil-menu-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gris-500);
+    padding: 16px 0 8px;
+  }
+  .perfil-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--gris-100);
+    cursor: pointer;
+  }
+  .perfil-menu-item:last-child { border-bottom: none; }
+  .perfil-menu-item .pmi-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--guinda-bg);
+    color: var(--guinda);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .perfil-menu-item .pmi-icon svg { width: 18px; height: 18px; }
+  .perfil-menu-item .pmi-text { flex: 1; }
+  .perfil-menu-item .pmi-text strong {
+    font-size: 14px;
+    font-weight: 600;
+    display: block;
+    line-height: 1.2;
+  }
+  .perfil-menu-item .pmi-text small {
+    font-size: 11px;
+    color: var(--gris-500);
+  }
+  .perfil-menu-item .chevron { color: var(--gris-300); }
+
+  /* ====================================================================
+     UTILS
+     ==================================================================== */
+  .text-muted { color: var(--gris-500); }
+  .mb-12 { margin-bottom: 12px; }
+  .mt-16 { margin-top: 16px; }
+
+  /* Animaciones */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .screen.active > * { animation: slideUp 400ms ease both; }
+  .screen.active > *:nth-child(2) { animation-delay: 50ms; }
+  .screen.active > *:nth-child(3) { animation-delay: 100ms; }
+  .screen.active > *:nth-child(4) { animation-delay: 150ms; }
+
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <!-- Info izquierda desktop (DINÁMICA) -->
+  <div class="stage-info-left">
+    <div class="info-content" id="info-left">
+      <div class="eyebrow" id="left-eyebrow">Hackatón Ciberdemocracia · IEEC 2026</div>
+      <h1 id="left-title">Tu voz en el <em>Congreso</em>, sin perder tu identidad.</h1>
+      <p id="left-desc">ÁGORA es una app que traduce el Congreso del Estado al lenguaje ciudadano. Lee, escucha y opina sobre las leyes que te afectan — de forma 100% anónima.</p>
+      <div id="left-pills">
+        <span class="feature-pill"><span class="dot"></span>Voto anónimo</span>
+        <span class="feature-pill"><span class="dot"></span>IA explicativa</span>
+        <span class="feature-pill"><span class="dot"></span>Rarámuri</span>
+        <span class="feature-pill"><span class="dot"></span>Podcast</span>
+        <span class="feature-pill"><span class="dot"></span>Coincidencia</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVICE -->
+  <div class="device">
+    <div class="notch"></div>
+    <div class="device-screen">
+
+      <!-- ============================================================ -->
+      <!-- START OVERLAY (gesto requerido para desbloquear audio)        -->
+      <!-- ============================================================ -->
+      <div class="start-overlay" id="start-overlay">
+        <div class="start-content">
+          <svg class="start-tri-svg" viewBox="0 0 100 100" aria-label="ÁGORA">
+            <!-- Triángulo invertido = logo final asentado -->
+            <path d="M 16,30.37 L 84,30.37 L 50,89.26 Z"/>
+          </svg>
+          <div class="start-brand">ÁGORA</div>
+          <div class="start-subbrand">Ciberdemocracia · Chihuahua</div>
+          <div class="start-cta">
+            <svg class="start-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M15.5 8a5 5 0 010 8"/>
+              <path d="M19 4a10 10 0 010 16"/>
+            </svg>
+            Toca para comenzar
+            <span class="start-cta-dot"></span>
+          </div>
+          <div class="start-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 8v4M12 16h.01"/>
+            </svg>
+            Con sonido para experiencia completa
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- MUTE TOGGLE (control persistente de audio)                    -->
+      <!-- ============================================================ -->
+      <button class="mute-toggle" id="mute-toggle" aria-label="Activar o silenciar audio">
+        <svg class="mute-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <path d="M15.5 8a5 5 0 010 8"/>
+          <path d="M19 4a10 10 0 010 16"/>
+        </svg>
+        <svg class="mute-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+          <line x1="22" y1="9" x2="16" y2="15"/>
+          <line x1="16" y1="9" x2="22" y2="15"/>
+        </svg>
+      </button>
+
+      <!-- ============================================================ -->
+      <!-- PANTALLA DE CARGA (dentro del teléfono)                       -->
+      <!-- ============================================================ -->
+      <div class="boot" id="boot">
+        <div class="boot-pattern"></div>
+        <div class="boot-tri-wrap">
+          <!-- Logo: triángulo equilátero unicolor.
+               Geometría exacta: base 68 unidades, altura 58.89, centroide en (50, 50)
+               para que rote alrededor de su propio centro sin orbitar.
+               La rotación 180° representa el traspaso del poder de los
+               representantes (apex arriba) al pueblo (apex abajo). -->
+          <svg class="boot-tri-svg" viewBox="0 0 100 100" aria-label="ÁGORA">
+            <path d="M 50,10.74 L 16,69.63 L 84,69.63 Z"/>
+          </svg>
+        </div>
+        <div class="boot-word">
+          <span>Á</span><span>G</span><span>O</span><span>R</span><span>A</span>
+        </div>
+        <div class="boot-tagline">Ciberdemocracia · Chihuahua</div>
+        <div class="boot-progress"></div>
+        <div class="boot-footer">Instituto Estatal Electoral · IEEC 2026</div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: SPLASH                                                -->
+      <!-- ============================================================ -->
+      <div class="screen no-nav active" id="screen-splash">
+        <div class="status-bar dark">
+          <span>9:41</span>
+          <span class="status-right">
+            <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="3" width="11" height="5" rx="1"/><rect x="13" y="4.5" width="1.5" height="2" fill="currentColor"/><rect x="2" y="4" width="9" height="3" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="splash">
+          <div class="splash-pattern"></div>
+          <div class="splash-content">
+            <div>
+              <div class="brand-mark">
+                <div class="logo-mask">
+                  <!-- Logo oficial ÁGORA: triángulo equilátero invertido.
+                       Representa el traspaso del poder de los representantes al pueblo. -->
+                  <svg viewBox="0 0 32 32" aria-label="Logo ÁGORA">
+                    <path d="M 5,9.65 L 27,9.65 L 16,28.7 Z" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="brand-text">ÁGORA</div>
+              </div>
+
+              <h1 class="hero-title">Tu voz<br>en el <em>Congreso</em>.<br>Sin nombre.</h1>
+              <p class="hero-sub">Conoce, entiende y opina sobre las leyes que se discuten en el Congreso del Estado de Chihuahua.</p>
+              <div class="privacy-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 6v6c0 5 3.5 9.7 8 11 4.5-1.3 8-6 8-11V6l-8-4z"/></svg>
+                ANÓNIMO · ENCRIPTADO · CIUDADANO
+              </div>
+            </div>
+
+            <div class="splash-actions">
+              <button class="btn btn-primary" onclick="showScreen('home')">
+                Iniciar sesión
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
+              <button class="btn btn-secondary" onclick="showScreen('register')">Registrarme con mi INE</button>
+              <div style="text-align:center; font-size:11px; opacity:0.6; margin-top:6px;">
+                Versión 1.0 · IEE Chihuahua
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: LOGIN                                                 -->
+      <!-- ============================================================ -->
+      <div class="screen no-nav" id="screen-login">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+        <div class="login-screen">
+          <button class="login-back" onclick="showScreen('splash')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1 class="login-title">Bienvenido<br>de vuelta.</h1>
+          <p class="login-sub">Solo necesitas tu Clave de Elector. Nunca pediremos tu nombre completo.</p>
+
+          <div class="field">
+            <label>Clave de Elector</label>
+            <input class="field-input" type="text" placeholder="XXXXX XXXXX XX X XXX" value="HRMRJL85042108H800">
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <input class="field-input" type="password" placeholder="Mínimo 7 caracteres" value="••••••••">
+          </div>
+          <span class="forgot-link" onclick="alert('Te enviaremos un código de recuperación al correo vinculado a tu Clave de Elector.')">¿Olvidaste tu contraseña?</span>
+
+          <button class="btn btn-dark" onclick="showScreen('home')">Iniciar sesión</button>
+
+          <div class="biometric-row"><span>O accede con</span></div>
+          <button class="biometric-btn" onclick="showScreen('home')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 11v3M8 13c0-2.2 1.8-4 4-4s4 1.8 4 4v2.5M5 16c0-3.9 3.1-7 7-7s7 3.1 7 7M3 13.5C3 8.3 7.3 4 12 4s9 4.3 9 9.5M9 19c.6.6 1.8 1 3 1s2.4-.4 3-1"/></svg>
+          </button>
+
+          <p class="register-link">
+            ¿No tienes cuenta? <a onclick="showScreen('register')">Crear cuenta</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: REGISTER                                              -->
+      <!-- ============================================================ -->
+      <div class="screen no-nav" id="screen-register">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+        <div class="register-screen">
+          <button class="login-back" onclick="showScreen('splash')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1 class="login-title">Crear<br>cuenta.</h1>
+          <p class="login-sub" style="margin-bottom:24px;">Tu Clave de Elector es el único identificador. Verificamos que vives en tu sección y nada más.</p>
+
+          <div class="ine-scan-card">
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:6px;">
+                <rect x="3" y="6" width="18" height="13" rx="2"/>
+                <circle cx="12" cy="12.5" r="3"/>
+                <path d="M9 6l1.5-2h3L15 6"/>
+              </svg>
+              Escanea tu INE
+            </h3>
+            <p>Toma una foto y autocompletamos los campos. La imagen se elimina al instante.</p>
+            <button class="scan-btn" onclick="alert('Cámara activada (demo). Captura los datos del INE automáticamente.')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M9 6l1.5-2h3L15 6"/></svg>
+              Abrir cámara
+            </button>
+          </div>
+
+          <div class="divider-or"><span>o ingresa manualmente</span></div>
+
+          <div class="field">
+            <label>Sección electoral</label>
+            <input class="field-input" type="text" placeholder="Ej. 0824" value="0824">
+          </div>
+          <div class="field">
+            <label>Clave de Elector</label>
+            <input class="field-input" type="text" placeholder="XXXXX XXXXX XX X XXX">
+          </div>
+          <div class="field">
+            <label>Contraseña</label>
+            <input class="field-input" type="password" placeholder="Crea tu contraseña">
+            <p class="password-hint">Mínimo 7 caracteres, una letra, un número y un símbolo.</p>
+          </div>
+          <div class="field">
+            <label>Confirmar contraseña</label>
+            <input class="field-input" type="password" placeholder="Repite la contraseña">
+          </div>
+
+          <button class="btn btn-dark" style="margin-top:12px;" onclick="showScreen('home')">Crear cuenta anónima</button>
+          <p style="font-size:11px; color:var(--gris-500); text-align:center; margin-top:14px; line-height:1.5; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span>Tu nombre y datos personales nunca se almacenan ni se asocian a tus votos.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: HOME                                                  -->
+      <!-- ============================================================ -->
+      <div class="screen active" id="screen-home" style="display:none;">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+
+        <div class="home-header">
+          <div class="home-greeting">
+            <div class="anon-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 4c1.7 0 3 1.3 3 3s-1.3 3-3 3-3-1.3-3-3 1.3-3 3-3zm0 14.2c-2.5 0-4.7-1.3-6-3.2.1-2 4-3 6-3s5.9 1 6 3c-1.3 1.9-3.5 3.2-6 3.2z"/></svg>
+            </div>
+            <div class="greet-text">
+              <small>Bienvenido,</small>
+              <strong>Ciudadano Anónimo</strong>
+            </div>
+          </div>
+          <div class="home-bell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="badge"></span>
+          </div>
+        </div>
+
+        <div class="seccion-tag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div class="stag-text">Votas en la <strong>Sección 0824</strong> · Chihuahua, Chih.</div>
+        </div>
+
+        <!-- Hero carousel -->
+        <div class="hero-carousel">
+          <svg class="mini-congreso" viewBox="0 0 220 140">
+            <!-- Mini hemiciclo decorativo -->
+            <g>
+              <!-- Hilera 1 -->
+              <circle cx="40" cy="120" r="4" fill="#5DD178"/><circle cx="60" cy="115" r="4" fill="#5DD178"/>
+              <circle cx="80" cy="112" r="4" fill="#5DD178"/><circle cx="100" cy="110" r="4" fill="#5DD178"/>
+              <circle cx="120" cy="110" r="4" fill="#FF8080"/><circle cx="140" cy="112" r="4" fill="#FF8080"/>
+              <circle cx="160" cy="115" r="4" fill="#FF8080"/><circle cx="180" cy="120" r="4" fill="#E5C272"/>
+              <!-- Hilera 2 -->
+              <circle cx="45" cy="100" r="4" fill="#5DD178"/><circle cx="65" cy="92" r="4" fill="#5DD178"/>
+              <circle cx="85" cy="86" r="4" fill="#5DD178"/><circle cx="105" cy="84" r="4" fill="#5DD178"/>
+              <circle cx="125" cy="84" r="4" fill="#FF8080"/><circle cx="145" cy="86" r="4" fill="#FF8080"/>
+              <circle cx="165" cy="92" r="4" fill="#5DD178"/><circle cx="180" cy="100" r="4" fill="#5DD178"/>
+              <!-- Hilera 3 -->
+              <circle cx="55" cy="76" r="4" fill="#5DD178"/><circle cx="75" cy="68" r="4" fill="#5DD178"/>
+              <circle cx="95" cy="62" r="4" fill="#5DD178"/><circle cx="115" cy="60" r="4" fill="#FF8080"/>
+              <circle cx="135" cy="62" r="4" fill="#E5C272"/><circle cx="155" cy="68" r="4" fill="#5DD178"/>
+              <circle cx="175" cy="76" r="4" fill="#5DD178"/>
+            </g>
+          </svg>
+
+          <div class="hero-carousel-content">
+            <div>
+              <span class="hero-eyebrow">
+                <span class="live-dot"></span>
+                Votación cerrada · 14 may
+              </span>
+              <p class="hero-title-2">Ley para el Fortalecimiento de la Vivienda Digna</p>
+            </div>
+            <div>
+              <div class="hero-vote-result">
+                <span class="v-item"><span class="v-dot fav"></span>A favor 18</span>
+                <span class="v-item"><span class="v-dot con"></span>Contra 11</span>
+                <span class="v-item"><span class="v-dot abs"></span>Abst. 4</span>
+              </div>
+              <div class="carousel-dots">
+                <span class="active"></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <div class="qa-item" onclick="showScreen('iniciativa')">
+            <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div>
+            <span>Iniciativas</span>
+          </div>
+          <div class="qa-item" onclick="showScreen('representantes')">
+            <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <span>Representantes</span>
+          </div>
+          <div class="qa-item" onclick="showScreen('coincidencia')">
+            <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M9 17V9M14 17V5M19 17v-4"/></svg></div>
+            <span>Coincidencia</span>
+          </div>
+          <div class="qa-item" onclick="showScreen('congreso')">
+            <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10M19 21V10M3 10l9-7 9 7M9 21v-5h6v5"/></svg></div>
+            <span>Congreso</span>
+          </div>
+        </div>
+
+        <!-- Trending initiatives -->
+        <div class="section-title">
+          <h2>Iniciativas activas</h2>
+          <a>Ver todas</a>
+        </div>
+
+        <div class="initiative-card" onclick="showScreen('iniciativa')">
+          <div class="ic-tags">
+            <span class="ic-tag live">Votación abierta</span>
+            <span class="ic-tag">Seguridad</span>
+          </div>
+          <h3 class="ic-title">"Ley Ingrid": Sanciones a servidores que filtren información de víctimas</h3>
+          <div class="ic-meta">Leticia Ortega Máynez (MORENA) · Dip. Dist. II · 3 dic 2025</div>
+          <div class="ic-progress">
+            <div class="seg fav" style="width:73%"></div>
+            <div class="seg con" style="width:14%"></div>
+            <div class="seg abs" style="width:13%"></div>
+          </div>
+          <div class="ic-stats">
+            <span><span class="dot fav"></span>73% · 4,128</span>
+            <span><span class="dot con"></span>14% · 791</span>
+            <span><span class="dot abs"></span>13% · 734</span>
+          </div>
+        </div>
+
+        <div class="initiative-card">
+          <div class="ic-tags">
+            <span class="ic-tag live">Votación abierta</span>
+            <span class="ic-tag">Tecnología</span>
+          </div>
+          <h3 class="ic-title">Reforma constitucional para regular la Inteligencia Artificial</h3>
+          <div class="ic-meta">Juan Carlos Loera de la Rosa (MORENA) · Senador · 25 nov 2025</div>
+          <div class="ic-progress">
+            <div class="seg fav" style="width:58%"></div>
+            <div class="seg con" style="width:22%"></div>
+            <div class="seg abs" style="width:20%"></div>
+          </div>
+          <div class="ic-stats">
+            <span><span class="dot fav"></span>58% · 3,247</span>
+            <span><span class="dot con"></span>22% · 1,232</span>
+            <span><span class="dot abs"></span>20% · 1,119</span>
+          </div>
+        </div>
+
+        <div class="initiative-card">
+          <div class="ic-tags">
+            <span class="ic-tag cerrado">Aprobada</span>
+            <span class="ic-tag">Niñez</span>
+          </div>
+          <h3 class="ic-title">Regulación de plataformas de videojuegos en línea para proteger a la niñez</h3>
+          <div class="ic-meta">Magdalena Rentería Pérez (MORENA) · Dip. Dist. IX · 2026</div>
+          <div class="ic-progress">
+            <div class="seg fav" style="width:81%"></div>
+            <div class="seg con" style="width:7%"></div>
+            <div class="seg abs" style="width:12%"></div>
+          </div>
+          <div class="ic-stats">
+            <span><span class="dot fav"></span>81% · 5,892</span>
+            <span><span class="dot con"></span>7% · 508</span>
+            <span><span class="dot abs"></span>12% · 872</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: INICIATIVA DETALLE                                    -->
+      <!-- ============================================================ -->
+      <div class="screen" id="screen-iniciativa" style="display:none;">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+
+        <div class="detail-hero">
+          <div class="detail-header-row">
+            <button class="back-btn" onclick="showScreen('home')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="header-actions">
+              <button class="header-icon-btn" title="Descargar PDF original">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              </button>
+              <button class="header-icon-btn" title="Página oficial">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg>
+              </button>
+              <button class="header-icon-btn" title="Compartir">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-tags">
+            <span class="ic-tag live">Votación abierta</span>
+            <span class="ic-tag">Seguridad</span>
+            <span class="ic-tag">Derechos</span>
+          </div>
+
+          <h1 class="detail-title">"Ley Ingrid": Sanciones a servidores que filtren información de víctimas</h1>
+
+          <div class="detail-meta">
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> 3 diciembre 2025</div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg> Leticia Ortega Máynez · MORENA · Dist. II Juárez</div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Cierra en 8 días</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this, 'panel-resumen')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2C7 2 5 4 5 6.5c0 1 .4 2 1 2.7C4.2 10.4 3 12.6 3 15c0 3.9 3.1 7 7 7h4c3.9 0 7-3.1 7-7 0-2.4-1.2-4.6-3-5.8.6-.7 1-1.7 1-2.7C19 4 17 2 14.5 2c-1.3 0-2.5.6-3.3 1.5C10.5 2.6 9.6 2 9.5 2z"/></svg>
+            Resumen IA
+          </button>
+          <button class="tab" onclick="switchTab(this, 'panel-visual')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h6a3 3 0 0 1 3 3v6"/></svg>
+            Diagrama
+          </button>
+          <button class="tab" onclick="switchTab(this, 'panel-podcast')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v4"/></svg>
+            Podcast
+          </button>
+          <button class="tab" onclick="switchTab(this, 'panel-buscar')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            Buscar
+          </button>
+          <button class="tab" onclick="switchTab(this, 'panel-idioma')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14M9 5l-2 6 2 6M15 5l2 6-2 6M3 12h18"/></svg>
+            Idioma
+          </button>
+          <button class="tab" onclick="switchTab(this, 'panel-texto')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+            Original
+          </button>
+        </div>
+
+        <!-- TAB: Resumen IA -->
+        <div class="tab-panel active" id="panel-resumen">
+          <div class="ai-tag">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z"/></svg>
+            RESUMEN GENERADO POR IA · 1 PÁGINA
+          </div>
+
+          <div class="summary-text">
+            <p>Esta iniciativa busca <strong>obligar a todas las escuelas públicas y privadas de Chihuahua</strong> a tener al menos un maestro especializado en educación inclusiva por cada 30 alumnos con discapacidad, y a instalar rampas, intérpretes de lengua de señas y materiales en braille.</p>
+
+            <div class="pull-quote">
+              "Toda escuela del estado deberá garantizar acceso físico, comunicativo y pedagógico a estudiantes con cualquier tipo de discapacidad."
+            </div>
+
+            <p>El gobierno estatal pagaría la <strong>capacitación de 4,200 maestros</strong> durante 2 años, con un costo estimado de $180 millones de pesos. Las escuelas tendrían hasta <strong>3 años</strong> para cumplir con la infraestructura.</p>
+
+            <p>De aprobarse, Chihuahua sería el primer estado en el norte de México con una ley de este tipo, beneficiando a aproximadamente <strong>28,000 niños y jóvenes</strong> con discapacidad inscritos en el sistema educativo estatal.</p>
+          </div>
+
+          <div class="key-points">
+            <h4>Puntos clave para entenderla</h4>
+            <div class="key-point"><span class="num">1</span><span>Cada escuela debe tener al menos un maestro especializado.</span></div>
+            <div class="key-point"><span class="num">2</span><span>Rampas, intérpretes y materiales accesibles serán obligatorios.</span></div>
+            <div class="key-point"><span class="num">3</span><span>El estado pagará la capacitación (no las familias).</span></div>
+            <div class="key-point"><span class="num">4</span><span>Las escuelas tienen 3 años para cumplir.</span></div>
+          </div>
+
+          <div class="vote-cta-bar">
+            <div class="vote-anon-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 6v6c0 5 3.5 9.7 8 11 4.5-1.3 8-6 8-11V6l-8-4z"/></svg>
+              <span>Tu voto es <strong>anónimo</strong> · cuenta en sección 0824</span>
+            </div>
+            <div class="vote-buttons">
+              <button class="vote-btn fav" onclick="castVote(this, 'fav')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H7M14 10V5a2 2 0 0 0-2-2h-.5l-3.5 7H7"/></svg>
+                A favor
+              </button>
+              <button class="vote-btn con" onclick="castVote(this, 'con')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2M9 18.12L10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H17M10 14v5a2 2 0 0 0 2 2h.5l3.5-7H17"/></svg>
+                En contra
+              </button>
+              <button class="vote-btn abs" onclick="castVote(this, 'abs')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01M15 9h.01M8 15h8"/></svg>
+                Abstenerme
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Diagrama Visual -->
+        <div class="tab-panel" id="panel-visual">
+          <div class="ai-tag">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z"/></svg>
+            APOYOS VISUALES GENERADOS POR IA
+          </div>
+
+          <div class="visual-card">
+            <h4>¿Cómo aplicará la ley?</h4>
+            <div class="flow-diagram">
+              <div class="flow-node">
+                <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+                <div class="flow-text">
+                  <strong>Año 1</strong>
+                  <small>Capacitación de 2,100 maestros</small>
+                </div>
+              </div>
+              <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+              <div class="flow-node">
+                <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10M19 21V10M3 10l9-7 9 7"/></svg></div>
+                <div class="flow-text">
+                  <strong>Año 2</strong>
+                  <small>Inicio de obra en escuelas</small>
+                </div>
+              </div>
+              <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+              <div class="flow-node highlight">
+                <div class="flow-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4l-10 10-3-3"/></svg></div>
+                <div class="flow-text">
+                  <strong>Año 3</strong>
+                  <small>Todas las escuelas cumpliendo</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="visual-card">
+            <h4>¿A quién impacta?</h4>
+            <div style="display:flex; align-items:flex-end; gap:6px; height:140px; padding:10px 0;">
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                <span style="font-size:10px; color:var(--gris-700); font-weight:700;">28K</span>
+                <div style="width:100%; height:120px; background:linear-gradient(180deg, var(--guinda), var(--guinda-dark)); border-radius:8px 8px 2px 2px;"></div>
+                <small style="font-size:9px; text-align:center; line-height:1.1;">Niños con discap.</small>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                <span style="font-size:10px; color:var(--gris-700); font-weight:700;">4.2K</span>
+                <div style="width:100%; height:18px; background:linear-gradient(180deg, var(--oro), #A48543); border-radius:8px 8px 2px 2px;"></div>
+                <small style="font-size:9px; text-align:center; line-height:1.1;">Maestros capac.</small>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                <span style="font-size:10px; color:var(--gris-700); font-weight:700;">1,847</span>
+                <div style="width:100%; height:80px; background:linear-gradient(180deg, var(--verde), #1F5832); border-radius:8px 8px 2px 2px;"></div>
+                <small style="font-size:9px; text-align:center; line-height:1.1;">Escuelas</small>
+              </div>
+              <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;">
+                <span style="font-size:10px; color:var(--gris-700); font-weight:700;">$180M</span>
+                <div style="width:100%; height:50px; background:linear-gradient(180deg, var(--gris-700), var(--gris-900)); border-radius:8px 8px 2px 2px;"></div>
+                <small style="font-size:9px; text-align:center; line-height:1.1;">Presupuesto</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="visual-card">
+            <h4>Comparativa: antes vs. después</h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <div style="padding:14px; background:var(--rojo-soft); border-radius:12px; text-align:center;">
+                <div style="font-size:10px; color:var(--rojo); font-weight:700; letter-spacing:0.1em;">HOY</div>
+                <div style="font-family:'Instrument Serif', serif; font-size:32px; color:var(--rojo); line-height:1; margin:8px 0;">19%</div>
+                <small style="font-size:11px; color:var(--gris-700);">escuelas con accesibilidad</small>
+              </div>
+              <div style="padding:14px; background:var(--verde-soft); border-radius:12px; text-align:center;">
+                <div style="font-size:10px; color:var(--verde); font-weight:700; letter-spacing:0.1em;">META 2029</div>
+                <div style="font-family:'Instrument Serif', serif; font-size:32px; color:var(--verde); line-height:1; margin:8px 0;">100%</div>
+                <small style="font-size:11px; color:var(--gris-700);">escuelas con accesibilidad</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Podcast -->
+        <div class="tab-panel" id="panel-podcast">
+          <div class="ai-tag">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z"/></svg>
+            NARRACIÓN IA · ACCESIBLE
+          </div>
+
+          <p style="font-size:13px; color:var(--gris-700); margin-bottom:16px; line-height:1.5;">
+            Escucha la iniciativa explicada como un podcast, en lenguaje cotidiano. Diseñado para personas con debilidad visual o quienes prefieren escuchar.
+          </p>
+
+          <div class="podcast-player">
+            <div class="pp-header">
+              <div class="pp-cover">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4" stroke="white" stroke-width="2" fill="none"/></svg>
+              </div>
+              <div class="pp-info">
+                <small>EP. 47 · ÁGORA RADIO</small>
+                <h4>Educación inclusiva: ¿cómo te afecta?</h4>
+                <p>Voz IA · 4 min 12 seg</p>
+              </div>
+            </div>
+
+            <div class="pp-progress">
+              <span>1:28</span>
+              <div class="pp-bar"><div class="pp-bar-fill"></div></div>
+              <span>4:12</span>
+            </div>
+
+            <div class="pp-controls">
+              <button class="pp-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 12l4-3v6l-4-3z"/></svg>
+              </button>
+              <button class="pp-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 19V5l-7 7 7 7z"/></svg>
+              </button>
+              <button class="pp-btn main">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5z"/></svg>
+              </button>
+              <button class="pp-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 5v14l7-7-7-7z"/></svg>
+              </button>
+              <button class="pp-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M16 12l-4-3v6l4-3z"/></svg>
+              </button>
+            </div>
+
+            <div class="pp-speed">
+              <button>0.75x</button>
+              <button class="active">1x</button>
+              <button>1.25x</button>
+              <button>1.5x</button>
+              <button>2x</button>
+            </div>
+          </div>
+
+          <div class="key-points">
+            <h4>En este episodio</h4>
+            <div class="key-point"><span class="num">1</span><span>00:00 · ¿Qué propone la ley?</span></div>
+            <div class="key-point"><span class="num">2</span><span>01:15 · ¿Quién paga? ¿Cuánto cuesta?</span></div>
+            <div class="key-point"><span class="num">3</span><span>02:30 · Comparación con otros estados</span></div>
+            <div class="key-point"><span class="num">4</span><span>03:25 · ¿Qué pasa si no se aprueba?</span></div>
+          </div>
+        </div>
+
+        <!-- TAB: Buscar -->
+        <div class="tab-panel" id="panel-buscar">
+          <div class="search-input-wrap">
+            <span class="search-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            </span>
+            <input class="search-input" placeholder="Pregunta algo sobre esta ley..." value="¿Qué pasa si una escuela no cumple?">
+          </div>
+
+          <div class="ai-answer">
+            <div class="ai-tag">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z"/></svg>
+              RESPUESTA DE IA
+            </div>
+            <p>Si una escuela no cumple después de los <strong>3 años</strong> de transición, la <strong>Secretaría de Educación del Estado</strong> puede imponer multas que van de <strong>$50,000 a $500,000 pesos</strong>, retirar registros oficiales o ser sujetas a auditoría especial. Las escuelas privadas pueden perder su Reconocimiento de Validez Oficial de Estudios.</p>
+          </div>
+
+          <h4 style="font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--gris-700); margin-bottom:10px;">Fragmentos citados del texto original</h4>
+
+          <div class="citation">
+            <small>ARTÍCULO 23, FRACCIÓN II</small>
+            "El incumplimiento por parte de las instituciones educativas en un plazo mayor a treinta y seis meses contados a partir de la entrada en vigor de la presente Ley dará lugar a las sanciones administrativas establecidas..."
+          </div>
+
+          <div class="citation">
+            <small>ARTÍCULO 24</small>
+            "Las sanciones serán de cincuenta mil a quinientos mil pesos para el primer incumplimiento, pudiendo duplicarse en caso de reincidencia, así como el retiro del Reconocimiento de Validez Oficial..."
+          </div>
+
+          <p style="font-size:12px; color:var(--gris-500); margin-top:14px; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M21 21l-4.3-4.3"/>
+            </svg>
+            <span>Búsqueda semántica en 47 páginas del documento original</span>
+          </p>
+        </div>
+
+        <!-- TAB: Idioma -->
+        <div class="tab-panel" id="panel-idioma">
+          <p style="font-size:13px; color:var(--gris-700); margin-bottom:16px; line-height:1.5;">
+            Lee y escucha esta iniciativa en tu lengua materna. Incluye lenguas originarias del estado.
+          </p>
+
+          <div class="translate-tab">
+            <div class="lang-list">
+              <div class="lang-item active" onclick="selectLang(this)">
+                <div class="lang-flag">Es</div>
+                <div class="lang-info">
+                  <strong>Español</strong>
+                  <small>Original · México</small>
+                </div>
+                <div class="lang-check"></div>
+              </div>
+              <div class="lang-item" onclick="selectLang(this)">
+                <div class="lang-flag">Rá</div>
+                <div class="lang-info">
+                  <strong>Rarámuri</strong>
+                  <small>Tarahumara · Sierra de Chihuahua</small>
+                </div>
+                <div class="lang-check"></div>
+              </div>
+              <div class="lang-item" onclick="selectLang(this)">
+                <div class="lang-flag">Tp</div>
+                <div class="lang-info">
+                  <strong>Tepehuano del norte</strong>
+                  <small>Ódami · Comunidades del sur</small>
+                </div>
+                <div class="lang-check"></div>
+              </div>
+              <div class="lang-item" onclick="selectLang(this)">
+                <div class="lang-flag">Pi</div>
+                <div class="lang-info">
+                  <strong>Pima</strong>
+                  <small>O'oba · Yepachi y Yécora</small>
+                </div>
+                <div class="lang-check"></div>
+              </div>
+              <div class="lang-item" onclick="selectLang(this)">
+                <div class="lang-flag">Gu</div>
+                <div class="lang-info">
+                  <strong>Guarijío</strong>
+                  <small>Makurawe · Uruachi</small>
+                </div>
+                <div class="lang-check"></div>
+              </div>
+              <div class="lang-item" onclick="selectLang(this)">
+                <div class="lang-flag">En</div>
+                <div class="lang-info">
+                  <strong>English</strong>
+                  <small>Inglés · EE.UU.</small>
+                </div>
+                <div class="lang-check"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Texto original -->
+        <div class="tab-panel" id="panel-texto">
+          <div style="background:var(--gris-50); padding:18px; border-radius:14px; font-size:12px; line-height:1.6; color:var(--gris-900); font-family:Georgia, serif;">
+            <p style="text-align:center; font-weight:700; margin-bottom:12px;">INICIATIVA CON PROYECTO DE DECRETO POR EL QUE SE EXPIDE LA LEY DE EDUCACIÓN INCLUSIVA PARA EL ESTADO DE CHIHUAHUA</p>
+            <p style="margin-bottom:10px;"><strong>HONORABLE CONGRESO DEL ESTADO</strong></p>
+            <p style="margin-bottom:10px;">PRESENTE.-</p>
+            <p style="margin-bottom:10px; text-align:justify;">Las y los suscritos Diputados integrantes del Grupo Parlamentario, con fundamento en lo dispuesto por los artículos 64, fracción II y 68, fracción I, de la Constitución Política del Estado de Chihuahua...</p>
+            <p style="margin-bottom:10px; text-align:justify;"><strong>EXPOSICIÓN DE MOTIVOS</strong></p>
+            <p style="text-align:justify;">PRIMERO. Que la inclusión educativa constituye un derecho fundamental reconocido en la Convención sobre los Derechos de las Personas con Discapacidad, de la cual el Estado Mexicano es parte signataria desde 2008...</p>
+            <p style="text-align:center; color:var(--gris-500); margin-top:14px;">— 47 páginas · 12,847 palabras —</p>
+          </div>
+          <button class="btn btn-dark" style="margin-top:16px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px; height:18px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar PDF oficial (1.2 MB)
+          </button>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: REPRESENTANTES                                        -->
+      <!-- ============================================================ -->
+      <div class="screen" id="screen-representantes" style="display:none;">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+
+        <div class="top-header">
+          <h1>Representantes</h1>
+        </div>
+
+        <p style="padding:0 20px 12px; font-size:13px; color:var(--gris-700); line-height:1.5;">
+          Quienes te representan en el Congreso del Estado, ordenados por <strong>coincidencia con tu opinión</strong>.
+        </p>
+
+        <div class="filter-pills">
+          <button class="filter-pill active">Todos</button>
+          <button class="filter-pill">Mi distrito</button>
+          <button class="filter-pill">Diputados</button>
+          <button class="filter-pill">Senadores</button>
+          <button class="filter-pill">Partidos</button>
+        </div>
+
+   <div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Yesenia Guadalupe Reyes Calzadías.jpeg" alt="Yesenia Guadalupe Reyes Calzadías" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Yesenia Guadalupe Reyes Calzadías</h3>
+    <p class="rep-role">Distrito I. Nuevo Casas Grandes · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Leticia Ortega Máynez.jpeg" alt="Leticia Ortega Máynez" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Leticia Ortega Máynez</h3>
+    <p class="rep-role">Distrito II. Juárez · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Óscar Daniel Avitia Arellanes.jpeg" alt="Óscar Daniel Avitia Arellanes" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Óscar Daniel Avitia Arellanes</h3>
+    <p class="rep-role">Distrito III. Juárez · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Rosana Díaz Reyes.jpeg" alt="Rosana Díaz Reyes" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Rosana Díaz Reyes</h3>
+    <p class="rep-role">Distrito IV. Juárez · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Edna Xóchitl Contreras Herrera.jpeg" alt="Edna Xóchitl Contreras Herrera" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Edna Xóchitl Contreras Herrera</h3>
+    <p class="rep-role">Distrito V. Juárez · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pt">
+    <img src="./Fotos/Dip.  Irlanda Dominique Márquez Nolasco.jpeg" alt="Irlanda Dominique Márquez Nolasco" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">T</span>
+  </div>
+  <div class="rep-info">
+    <h3>Irlanda Dominique Márquez Nolasco</h3>
+    <p class="rep-role">Distrito VI. Juárez · PT</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Elizabeth Guzmán Argueta.jpeg" alt="Elizabeth Guzmán Argueta" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Elizabeth Guzmán Argueta</h3>
+    <p class="rep-role">Distrito VII. Juárez · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Edin Cuauhtémoc Estrada Sotelo.jpeg" alt="Edin Cuauhtémoc Estrada Sotelo" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Edin Cuauhtémoc Estrada Sotelo</h3>
+    <p class="rep-role">Distrito VIII. Juárez · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Magdalena Rentería Pérez.jpeg" alt="Magdalena Rentería Pérez" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Magdalena Rentería Pérez</h3>
+    <p class="rep-role">Distrito IX. Juárez · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  María Antonieta Pérez Reyes.jpeg" alt="María Antonieta Pérez Reyes" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>María Antonieta Pérez Reyes</h3>
+    <p class="rep-role">Distrito X. Juárez · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Ismael Pérez Pavía.jpeg" alt="Ismael Pérez Pavía" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Ismael Pérez Pavía</h3>
+    <p class="rep-role">Distrito XI. Meoqui · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Nancy Janeth Frías Frías.jpeg" alt="Nancy Janeth Frías Frías" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Nancy Janeth Frías Frías</h3>
+    <p class="rep-role">Distrito XII. Chihuahua · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Jaime Torres Amaya.jpeg" alt="Jaime Torres Amaya" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Jaime Torres Amaya</h3>
+    <p class="rep-role">Distrito XIII. Guerrero · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Saúl Mireles Corral.jpeg" alt="Saúl Mireles Corral" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Saúl Mireles Corral</h3>
+    <p class="rep-role">Distrito XIV. Cuauhtémoc · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Joceline Vega Vargas.jpeg" alt="Joceline Vega Vargas" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Joceline Vega Vargas</h3>
+    <p class="rep-role">Distrito XV. Chihuahua · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Carla Yamileth Rivas Martínez.jpeg" alt="Carla Yamileth Rivas Martínez" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Carla Yamileth Rivas Martínez</h3>
+    <p class="rep-role">Distrito XVI. Chihuahua · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card" style="border:2px solid var(--guinda); background:linear-gradient(to right, rgba(159,34,65,0.04), transparent);">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Carlos Alfredo Olson San Vicente.jpeg" alt="Carlos Alfredo Olson San Vicente" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Carlos Alfredo Olson San Vicente <span style="display:inline-block; background:var(--guinda); color:white; font-size:9px; padding:2px 6px; border-radius:4px; vertical-align:middle; margin-left:4px; font-weight:700; letter-spacing:0.05em;">MI DISTRITO</span></h3>
+    <p class="rep-role">Distrito XVII. Chihuahua · PAN</p>
+    <span class="rep-match" style="background:var(--ambar-soft); color:var(--ambar);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M9 9h.01M15 9h.01M8 15h8"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  José Alfredo Chávez Madrid.jpeg" alt="José Alfredo Chávez Madrid" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>José Alfredo Chávez Madrid</h3>
+    <p class="rep-role">Distrito XVIII. Chihuahua · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Roberto Marcelino Carreón Huitrón.jpeg" alt="Roberto Marcelino Carreón Huitrón" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Roberto Marcelino Carreón Huitrón</h3>
+    <p class="rep-role">Distrito XIX. Delicias · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Arturo Zubía Fernández.jpeg" alt="Arturo Zubía Fernández" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Arturo Zubía Fernández</h3>
+    <p class="rep-role">Distrito XX. Camargo · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pri">
+    <img src="./Fotos/Dip.  Guillermo Patricio Ramírez Gutiérrez.jpeg" alt="Guillermo Patricio Ramírez Gutiérrez" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">R</span>
+  </div>
+  <div class="rep-info">
+    <h3>Guillermo Patricio Ramírez Gutiérrez</h3>
+    <p class="rep-role">Presidente · Distrito XXI. Hidalgo del Parral · PRI</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pri">
+    <img src="./Fotos/Dip.  Roberto Arturo Medina Aguirre.jpeg" alt="Roberto Arturo Medina Aguirre" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">R</span>
+  </div>
+  <div class="rep-info">
+    <h3>Roberto Arturo Medina Aguirre</h3>
+    <p class="rep-role">Distrito XXII. Guachochi · PRI</p>
+    <span class="rep-match" style="background:var(--rojo-soft); color:var(--rojo);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar mc">
+    <img src="./Fotos/Dip.  Alma Yesenia Portillo Lerma.jpeg" alt="Alma Yesenia Portillo Lerma" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">C</span>
+  </div>
+  <div class="rep-info">
+    <h3>Alma Yesenia Portillo Lerma</h3>
+    <p class="rep-role">Representación Proporcional · MC</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pt">
+    <img src="./Fotos/Dip.  América Victoria Aguilar Gil.jpeg" alt="América Victoria Aguilar Gil" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">T</span>
+  </div>
+  <div class="rep-info">
+    <h3>América Victoria Aguilar Gil</h3>
+    <p class="rep-role">Representación Proporcional · PT</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Brenda Francisca Ríos Prieto.jpeg" alt="Brenda Francisca Ríos Prieto" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Brenda Francisca Ríos Prieto</h3>
+    <p class="rep-role">Representación Proporcional · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Edith Palma Ontiveros.jpeg" alt="Edith Palma Ontiveros" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Edith Palma Ontiveros</h3>
+    <p class="rep-role">Representación Proporcional · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar mc">
+    <img src="./Fotos/Dip.  Francisco Adrián Sánchez Villegas.jpeg" alt="Francisco Adrián Sánchez Villegas" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">C</span>
+  </div>
+  <div class="rep-info">
+    <h3>Francisco Adrián Sánchez Villegas</h3>
+    <p class="rep-role">Representación Proporcional · MC</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Herminia Gómez Carrasco.jpeg" alt="Herminia Gómez Carrasco" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Herminia Gómez Carrasco</h3>
+    <p class="rep-role">Representación Proporcional · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Jael Argüelles Díaz.jpeg" alt="Jael Argüelles Díaz" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Jael Argüelles Díaz</h3>
+    <p class="rep-role">Representación Proporcional · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pan">
+    <img src="./Fotos/Dip.  Jorge Carlos Soto Prieto.jpeg" alt="Jorge Carlos Soto Prieto" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">P</span>
+  </div>
+  <div class="rep-info">
+    <h3>Jorge Carlos Soto Prieto</h3>
+    <p class="rep-role">Representación Proporcional · PAN</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pri">
+    <img src="./Fotos/Dip.  José Luis Villalobos García.jpeg" alt="José Luis Villalobos García" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">R</span>
+  </div>
+  <div class="rep-info">
+    <h3>José Luis Villalobos García</h3>
+    <p class="rep-role">Representación Proporcional · PRI</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar pvem">
+    <img src="./Fotos/Dip.  Octavio Javier Borunda Quevedo.jpeg" alt="Octavio Javier Borunda Quevedo" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">V</span>
+  </div>
+  <div class="rep-info">
+    <h3>Octavio Javier Borunda Quevedo</h3>
+    <p class="rep-role">Representación Proporcional · PVEM</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+
+<div class="rep-card">
+  <div class="rep-avatar morena">
+    <img src="./Fotos/Dip.  Pedro Torres Estrada.jpeg" alt="Pedro Torres Estrada" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit;">
+    <span class="party-badge">M</span>
+  </div>
+  <div class="rep-info">
+    <h3>Pedro Torres Estrada</h3>
+    <p class="rep-role">Representación Proporcional · MORENA</p>
+    <span class="rep-match">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      -% coincidencia
+    </span>
+  </div>
+  <svg class="chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+</div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: COINCIDENCIA                                          -->
+      <!-- ============================================================ -->
+      <div class="screen" id="screen-coincidencia" style="display:none;">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+
+        <div class="top-header">
+          <h1>Tu coincidencia</h1>
+        </div>
+
+        <div class="coin-hero">
+          <small>Promedio con tu representación federal</small>
+          <div class="coin-circle">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="60" stroke="rgba(255,255,255,0.15)" stroke-width="10" fill="none"/>
+              <circle cx="70" cy="70" r="60" stroke="#C7A85B" stroke-width="10" fill="none"
+                stroke-dasharray="377" stroke-dashoffset="113" stroke-linecap="round"/>
+            </svg>
+            <div class="coin-pct">
+              <strong>70%</strong>
+              <small>COINCIDENCIA</small>
+            </div>
+          </div>
+          <p>Tus opiniones coinciden con <strong>7 de cada 10</strong> votaciones de tus 36 representantes federales.</p>
+        </div>
+
+        <div class="section-title">
+          <h2>Por representante</h2>
+          <a>Ordenar</a>
+        </div>
+
+        <div class="compare-row">
+          <div class="compare-row-head">
+            <div class="mini-avatar morena">AC</div>
+            <div class="compare-info">
+              <strong>Andrea Chávez Treviño</strong>
+              <small>Senadora · MORENA · 47 votaciones</small>
+            </div>
+            <div class="compare-pct">87%</div>
+          </div>
+          <div class="bar-graphic"><div class="fill" style="width:87%"></div></div>
+          <div class="compare-bar">
+            <span>41 igual</span>
+            <span class="same">+ 3 abs.</span>
+            <span>3 distinto</span>
+          </div>
+        </div>
+
+        <div class="compare-row">
+          <div class="compare-row-head">
+            <div class="mini-avatar morena">LO</div>
+            <div class="compare-info">
+              <strong>Leticia Ortega Máynez</strong>
+              <small>Dip. Dist. II · Juárez · MORENA · 89 votaciones</small>
+            </div>
+            <div class="compare-pct">84%</div>
+          </div>
+          <div class="bar-graphic"><div class="fill" style="width:84%"></div></div>
+          <div class="compare-bar">
+            <span>75 igual</span>
+            <span class="same">+ 4 abs.</span>
+            <span>10 distinto</span>
+          </div>
+        </div>
+
+        <div class="compare-row">
+          <div class="compare-row-head">
+            <div class="mini-avatar mc">AP</div>
+            <div class="compare-info">
+              <strong>Alma Yesenia Portillo Lerma</strong>
+              <small>Plurinominal · MC · 89 votaciones</small>
+            </div>
+            <div class="compare-pct">71%</div>
+          </div>
+          <div class="bar-graphic"><div class="fill" style="width:71%"></div></div>
+          <div class="compare-bar">
+            <span>63 igual</span>
+            <span class="same">+ 2 abs.</span>
+            <span>24 distinto</span>
+          </div>
+        </div>
+
+        <div class="compare-row" style="border:2px solid var(--guinda); border-radius:14px; padding:14px; margin:0 16px 12px;">
+          <div class="compare-row-head">
+            <div class="mini-avatar pan">CO</div>
+            <div class="compare-info">
+              <strong>Carlos Alfredo Olson San Vicente <span style="display:inline-block; background:var(--guinda); color:white; font-size:8px; padding:1px 5px; border-radius:3px; margin-left:3px; font-weight:700; letter-spacing:0.05em; vertical-align:middle;">MI DISTRITO</span></strong>
+              <small>Dip. Dist. XVII · Chihuahua · PAN · 89 votaciones</small>
+            </div>
+            <div class="compare-pct" style="color:var(--ambar);">42%</div>
+          </div>
+          <div class="bar-graphic"><div class="fill" style="width:42%; background:linear-gradient(90deg, var(--ambar), #D8A744);"></div></div>
+          <div class="compare-bar">
+            <span>37 igual</span>
+            <span class="same">+ 3 abs.</span>
+            <span>49 distinto</span>
+          </div>
+        </div>
+
+        <div class="compare-row">
+          <div class="compare-row-head">
+            <div class="mini-avatar pri">RM</div>
+            <div class="compare-info">
+              <strong>Roberto Arturo Medina Aguirre</strong>
+              <small>Dip. Dist. XXII · Guachochi · PRI · 87 votaciones</small>
+            </div>
+            <div class="compare-pct" style="color:var(--rojo);">31%</div>
+          </div>
+          <div class="bar-graphic"><div class="fill" style="width:31%; background:linear-gradient(90deg, var(--rojo), #D04848);"></div></div>
+          <div class="compare-bar">
+            <span>27 igual</span>
+            <span class="same">+ 1 abs.</span>
+            <span>59 distinto</span>
+          </div>
+        </div>
+
+        <div style="padding:20px;">
+          <button class="btn btn-outline">
+            Comparar con partido o nuevo representante
+          </button>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: CONGRESO INTERACTIVO                                  -->
+      <!-- ============================================================ -->
+      <div class="screen" id="screen-congreso" style="display:none;">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+
+        <div class="top-header">
+          <button class="back-btn" onclick="showScreen('home')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h1>Congreso en vivo</h1>
+        </div>
+
+        <div class="congreso-intro">
+          <h2>"Ley Ingrid" en Chihuahua</h2>
+          <p>Toca un asiento para ver quién es y cómo votó. 36 representantes federales.</p>
+        </div>
+
+        <div class="vote-summary">
+          <div class="vs-card fav">
+            <strong>19</strong>
+            <small>A favor</small>
+          </div>
+          <div class="vs-card con">
+            <strong>11</strong>
+            <small>En contra</small>
+          </div>
+          <div class="vs-card abs">
+            <strong>6</strong>
+            <small>Abstención</small>
+          </div>
+        </div>
+
+        <div class="congreso-wrap" style="position:relative;">
+          <svg viewBox="0 0 340 220" id="congreso-svg" xmlns="http://www.w3.org/2000/svg">
+            <!-- Podio/mesa -->
+            <rect x="140" y="190" width="60" height="14" rx="3" fill="#9F2241"/>
+            <text x="170" y="200" text-anchor="middle" fill="white" font-size="7" font-weight="700" font-family="Plus Jakarta Sans">PODIO</text>
+
+            <!-- Asientos del hemiciclo - generados con JS -->
+            <g id="seats"></g>
+          </svg>
+
+          <div class="congreso-tooltip" id="tooltip">
+            <strong>—</strong>
+            <div class="tt-meta">—</div>
+            <div class="tt-vote fav">—</div>
+          </div>
+
+          <div class="congreso-legend">
+            <div class="legend-item"><span class="dot fav"></span>A favor</div>
+            <div class="legend-item"><span class="dot con"></span>En contra</div>
+            <div class="legend-item"><span class="dot abs"></span>Abstención</div>
+            <div class="legend-item"><span class="dot aus"></span>Ausente</div>
+          </div>
+        </div>
+
+        <div style="padding:0 20px;">
+          <h3 style="font-size:14px; font-weight:700; margin-bottom:10px;">Por partido</h3>
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
+            <div style="background:var(--blanco); border:1px solid var(--gris-200); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg, #6E1A2E, #4A1220); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px;">M</div>
+              <div style="flex:1;">
+                <div style="font-size:12px; font-weight:700;">MORENA · 15 reps.</div>
+                <div style="display:flex; gap:8px; font-size:10px; color:var(--gris-700); margin-top:2px;">
+                  <span>13 a favor</span><span>1 contra</span><span>1 abs.</span>
+                </div>
+              </div>
+              <div style="font-family:'Instrument Serif', serif; font-size:20px; color:var(--verde);">87%</div>
+            </div>
+
+            <div style="background:var(--blanco); border:1px solid var(--gris-200); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg, #0D4E8C, #082F54); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px;">P</div>
+              <div style="flex:1;">
+                <div style="font-size:12px; font-weight:700;">PAN · 14 reps.</div>
+                <div style="display:flex; gap:8px; font-size:10px; color:var(--gris-700); margin-top:2px;">
+                  <span>3 a favor</span><span>8 contra</span><span>3 abs.</span>
+                </div>
+              </div>
+              <div style="font-family:'Instrument Serif', serif; font-size:20px; color:var(--rojo);">21%</div>
+            </div>
+
+            <div style="background:var(--blanco); border:1px solid var(--gris-200); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg, #1E7B3A, #0F4A20); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px;">R</div>
+              <div style="flex:1;">
+                <div style="font-size:12px; font-weight:700;">PRI · 3 reps.</div>
+                <div style="display:flex; gap:8px; font-size:10px; color:var(--gris-700); margin-top:2px;">
+                  <span>1 a favor</span><span>1 contra</span><span>1 abs.</span>
+                </div>
+              </div>
+              <div style="font-family:'Instrument Serif', serif; font-size:20px; color:var(--ambar);">33%</div>
+            </div>
+
+            <div style="background:var(--blanco); border:1px solid var(--gris-200); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg, #DD7A0C, #A45607); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px;">C</div>
+              <div style="flex:1;">
+                <div style="font-size:12px; font-weight:700;">Movimiento Ciudadano · 2 reps.</div>
+                <div style="display:flex; gap:8px; font-size:10px; color:var(--gris-700); margin-top:2px;">
+                  <span>1 a favor</span><span>1 contra</span><span>0 abs.</span>
+                </div>
+              </div>
+              <div style="font-family:'Instrument Serif', serif; font-size:20px; color:var(--ambar);">50%</div>
+            </div>
+
+            <div style="background:var(--blanco); border:1px solid var(--gris-200); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg, #C8242C, #7A1418); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px;">T</div>
+              <div style="flex:1;">
+                <div style="font-size:12px; font-weight:700;">PT · 1 rep.</div>
+                <div style="display:flex; gap:8px; font-size:10px; color:var(--gris-700); margin-top:2px;">
+                  <span>1 a favor</span><span>0 contra</span><span>0 abs.</span>
+                </div>
+              </div>
+              <div style="font-family:'Instrument Serif', serif; font-size:20px; color:var(--verde);">100%</div>
+            </div>
+
+            <div style="background:var(--blanco); border:1px solid var(--gris-200); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px;">
+              <div style="width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg, #3D9B3D, #1F5F1F); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:11px;">V</div>
+              <div style="flex:1;">
+                <div style="font-size:12px; font-weight:700;">PVEM · 1 rep.</div>
+                <div style="display:flex; gap:8px; font-size:10px; color:var(--gris-700); margin-top:2px;">
+                  <span>0 a favor</span><span>0 contra</span><span>1 abs.</span>
+                </div>
+              </div>
+              <div style="font-family:'Instrument Serif', serif; font-size:20px; color:var(--ambar);">0%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- SCREEN: PERFIL                                                -->
+      <!-- ============================================================ -->
+      <div class="screen" id="screen-perfil" style="display:none;">
+        <div class="status-bar"><span>9:41</span><span class="status-right">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><path d="M1 9v2h2V9H1zm0-4v2h4V5H1zm0-4v2h6V1H1zm10 6V9h2V7h-2zm-4-2v4h2V5H7zm8-4v10h2V1h-2z"/></svg>
+        </span></div>
+
+        <div class="perfil-screen">
+          <div class="perfil-header">
+            <div class="perfil-anon-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4z" fill="white"/></svg>
+            </div>
+            <h2>Ciudadano Anónimo</h2>
+            <p>Sección 0824 · Distrito Federal XVII · Chihuahua</p>
+          </div>
+
+          <div class="perfil-stats">
+            <div class="perfil-stat">
+              <strong>47</strong>
+              <small>Votos<br>emitidos</small>
+            </div>
+            <div class="perfil-stat">
+              <strong>72%</strong>
+              <small>Coincidencia<br>promedio</small>
+            </div>
+            <div class="perfil-stat">
+              <strong>12</strong>
+              <small>Iniciativas<br>guardadas</small>
+            </div>
+          </div>
+
+          <div class="perfil-menu">
+            <div class="perfil-menu-title">Cuenta</div>
+            <div class="perfil-menu-item">
+              <div class="pmi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+              <div class="pmi-text"><strong>Sección electoral</strong><small>0824 · Verificada</small></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="perfil-menu-item">
+              <div class="pmi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+              <div class="pmi-text"><strong>Cambiar contraseña</strong><small>Última actualización: hace 30 días</small></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="perfil-menu-item">
+              <div class="pmi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 11v3M8 13c0-2.2 1.8-4 4-4s4 1.8 4 4v2.5M5 16c0-3.9 3.1-7 7-7"/></svg></div>
+              <div class="pmi-text"><strong>Acceso biométrico</strong><small>Huella digital activada</small></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+
+            <div class="perfil-menu-title">Privacidad y datos</div>
+            <div class="perfil-menu-item">
+              <div class="pmi-icon" style="background:var(--verde-soft); color:var(--verde);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 6v6c0 5 3.5 9.7 8 11 4.5-1.3 8-6 8-11V6l-8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div class="pmi-text"><strong>Anonimato verificado</strong><small>Tu voto no se asocia a tu identidad</small></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="perfil-menu-item">
+              <div class="pmi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+              <div class="pmi-text"><strong>Política de privacidad</strong><small>Cómo manejamos tus datos</small></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="perfil-menu-item">
+              <div class="pmi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+              <div class="pmi-text"><strong>Eliminar cuenta</strong><small>Borra todos tus datos</small></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+
+            <div class="perfil-menu-title">Soporte</div>
+            <div class="perfil-menu-item">
+              <div class="pmi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></div>
+              <div class="pmi-text"><strong>Ayuda y preguntas</strong><small>FAQ y contacto IEEC</small></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="perfil-menu-item" onclick="showScreen('splash')">
+              <div class="pmi-icon" style="background:var(--rojo-soft); color:var(--rojo);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              </div>
+              <div class="pmi-text"><strong>Cerrar sesión</strong></div>
+              <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- BOTTOM NAV                                                    -->
+      <!-- ============================================================ -->
+      <div class="bottom-nav" id="bottom-nav">
+        <div class="nav-item active" data-screen="home" onclick="showScreen('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          <span>Inicio</span>
+        </div>
+        <div class="nav-item" data-screen="iniciativa" onclick="showScreen('iniciativa')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span>Iniciativas</span>
+        </div>
+        <div class="nav-item" data-screen="representantes" onclick="showScreen('representantes')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <span>Representantes</span>
+        </div>
+        <div class="nav-item" data-screen="coincidencia" onclick="showScreen('coincidencia')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M9 17V9M14 17V5M19 17v-4"/></svg>
+          <span>Coincidencia</span>
+        </div>
+        <div class="nav-item" data-screen="perfil" onclick="showScreen('perfil')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span>Perfil</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Info derecha desktop (DINÁMICA) -->
+  <div class="stage-info-right">
+    <div class="info-content" id="info-right">
+      <!-- Contenido inyectado por JS según pantalla activa -->
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ====================================================================
+     MOTOR DE AUDIO (Web Audio API, sintetizado, sin assets)
+     ==================================================================== */
+  let audioCtx = null;
+  let muted = false;
+  let masterGain = null;
+
+  function ensureAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.6;
+      masterGain.connect(audioCtx.destination);
+    } catch (e) {
+      audioCtx = null;
+    }
+    return audioCtx;
+  }
+
+  // Tono básico con envolvente ADSR simple
+  function playTone(opts) {
+    if (muted || !audioCtx) return;
+    const {
+      freq = 440, type = 'sine', dur = 0.1,
+      vol = 0.1, attack = 0.005, release = 0.1,
+      detune = 0
+    } = opts;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    if (detune) osc.detune.value = detune;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(vol, now + attack);
+    gain.gain.setValueAtTime(vol, now + dur);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + release);
+    osc.connect(gain).connect(masterGain);
+    osc.start(now);
+    osc.stop(now + dur + release + 0.02);
+  }
+
+  // Barrido tonal (para la rotación del logo)
+  function playSweep(opts) {
+    if (muted || !audioCtx) return;
+    const {
+      fromFreq, toFreq, midFreq = null, type = 'sine',
+      dur = 1.0, vol = 0.08
+    } = opts;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(fromFreq, now);
+    if (midFreq !== null) {
+      osc.frequency.linearRampToValueAtTime(midFreq, now + dur * 0.5);
+      osc.frequency.linearRampToValueAtTime(toFreq, now + dur);
+    } else {
+      osc.frequency.exponentialRampToValueAtTime(toFreq, now + dur);
+    }
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.1);
+    gain.gain.linearRampToValueAtTime(vol * 1.1, now + dur * 0.5);
+    gain.gain.linearRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain).connect(masterGain);
+    osc.start(now);
+    osc.stop(now + dur + 0.1);
+  }
+
+  // ----------------- BIBLIOTECA DE SONIDOS ---------------------------
+  // UI: taps y feedback (institucionales, suaves, frecuencias medias)
+  function sndTap()      { playTone({ freq: 720, type: 'sine', dur: 0.03, vol: 0.07, release: 0.08 }); }
+  function sndTapSoft()  { playTone({ freq: 480, type: 'sine', dur: 0.04, vol: 0.05, release: 0.1 }); }
+  function sndNav()      {
+    playTone({ freq: 560, type: 'sine', dur: 0.03, vol: 0.07, release: 0.06 });
+    setTimeout(() => playTone({ freq: 840, type: 'sine', dur: 0.04, vol: 0.05, release: 0.08 }), 32);
+  }
+  function sndTab()      { playTone({ freq: 660, type: 'sine', dur: 0.025, vol: 0.06, release: 0.06 }); }
+  function sndSelect()   { playTone({ freq: 880, type: 'triangle', dur: 0.05, vol: 0.07, release: 0.1 }); }
+  function sndHover()    { playTone({ freq: 1320, type: 'sine', dur: 0.015, vol: 0.025, release: 0.04 }); }
+  function sndTransition() {
+    playSweep({ fromFreq: 700, toFreq: 350, dur: 0.18, vol: 0.04 });
+  }
+
+  // Voto: confirmación afirmativa (acorde mayor en arpegio)
+  function sndConfirm() {
+    playTone({ freq: 523, type: 'sine', dur: 0.06, vol: 0.09, release: 0.1 });           // C5
+    setTimeout(() => playTone({ freq: 784, type: 'sine', dur: 0.08, vol: 0.08, release: 0.18 }), 70);  // G5
+  }
+  function sndSuccess() {
+    // Tríada C-E-G ascendente: voto registrado
+    playTone({ freq: 523, type: 'sine', dur: 0.08, vol: 0.09, release: 0.12 });
+    setTimeout(() => playTone({ freq: 659, type: 'sine', dur: 0.08, vol: 0.09, release: 0.12 }), 90);
+    setTimeout(() => playTone({ freq: 784, type: 'sine', dur: 0.12, vol: 0.1, release: 0.3 }), 180);
+  }
+
+  // -------------- COREOGRAFÍA DEL BOOT (metáfora democrática) --------
+  // 1. Triángulo aparece (apex arriba: poder en representantes)
+  function sndBootAppear() {
+    playTone({ freq: 196, type: 'sine', dur: 0.18, vol: 0.1, attack: 0.01, release: 0.25 });   // G3 grave
+    setTimeout(() => playTone({ freq: 784, type: 'sine', dur: 0.3, vol: 0.06, attack: 0.02, release: 0.4 }), 80); // G5 chispa
+  }
+  // 2. Rotación: barrido tonal con fundamental + quinta (ascenso + descenso)
+  //    Representa el "voltear" del poder en cámara lenta
+  function sndBootRotate() {
+    if (muted || !audioCtx) return;
+    // Fundamental (sweep ascendente luego descendente: tensión y resolución)
+    playSweep({ fromFreq: 261.63, midFreq: 392, toFreq: 220, dur: 1.1, vol: 0.07 });          // C → G → A
+    // Octava grave para peso ceremonial
+    setTimeout(() => playSweep({ fromFreq: 130.8, midFreq: 196, toFreq: 110, dur: 1.0, vol: 0.04 }), 50);
+  }
+  // 3. Aterrizaje invertido: acorde de resolución (el pueblo recibe el poder)
+  function sndBootSettle() {
+    playTone({ freq: 220, type: 'sine', dur: 0.5, vol: 0.09, attack: 0.02, release: 0.6 });   // A3
+    setTimeout(() => playTone({ freq: 329.6, type: 'sine', dur: 0.5, vol: 0.07, attack: 0.02, release: 0.7 }), 30); // E4
+    setTimeout(() => playTone({ freq: 440, type: 'sine', dur: 0.6, vol: 0.06, attack: 0.02, release: 0.8 }), 70);   // A4
+  }
+  // 4. Cada letra de ÁGORA: tick muy sutil con variación tonal
+  function sndBootLetter(i) {
+    const freqs = [1760, 1880, 1976, 2093, 2349];
+    playTone({ freq: freqs[i] || 1900, type: 'sine', dur: 0.018, vol: 0.035, release: 0.05 });
+  }
+  // 5. App lista: cierre afirmativo
+  function sndBootReady() {
+    playTone({ freq: 659.25, type: 'sine', dur: 0.08, vol: 0.06, release: 0.15 });  // E5
+    setTimeout(() => playTone({ freq: 987.77, type: 'sine', dur: 0.12, vol: 0.06, release: 0.25 }), 80); // B5
+  }
+  // Toggle del mute
+  function sndMuteOff() { playTone({ freq: 880, type: 'sine', dur: 0.04, vol: 0.08, release: 0.1 }); }
+
+  /* ====================================================================
+     ROUTING SIMPLE
+     ==================================================================== */
+  const screens = ['splash','login','register','home','iniciativa','representantes','coincidencia','congreso','perfil'];
+  const noNavScreens = ['splash','login','register'];
+
+  function showScreen(name) {
+    sndTransition();
+    screens.forEach(s => {
+      const el = document.getElementById('screen-' + s);
+      if (!el) return;
+      if (s === name) {
+        el.classList.add('active');
+        el.style.display = 'block';
+        el.scrollTop = 0;
+      } else {
+        el.classList.remove('active');
+        el.style.display = 'none';
+      }
+    });
+
+    // Bottom nav visibility
+    const nav = document.getElementById('bottom-nav');
+    if (noNavScreens.includes(name)) {
+      nav.classList.add('hidden');
+    } else {
+      nav.classList.remove('hidden');
+    }
+
+    // Update nav active
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.toggle('active', n.dataset.screen === name);
+    });
+  }
+
+  /* ====================================================================
+     TABS DE INICIATIVA
+     ==================================================================== */
+  function switchTab(btn, panelId) {
+    sndTab();
+    btn.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+  }
+
+  /* ====================================================================
+     VOTACIÓN
+     ==================================================================== */
+  function castVote(btn, type) {
+    sndConfirm();
+    btn.parentElement.querySelectorAll('.vote-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Mensaje visual de confirmación
+    const bar = btn.closest('.vote-cta-bar');
+    if (!bar.dataset.voted) {
+      bar.dataset.voted = '1';
+      const msg = document.createElement('div');
+      msg.style.cssText = 'background:var(--verde-soft); color:var(--verde); padding:10px 14px; border-radius:10px; font-size:12px; font-weight:700; text-align:center; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:6px;';
+      msg.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-11"/></svg> Voto registrado anónimamente · Sección 0824';
+      bar.appendChild(msg);
+      // Éxito mayor cuando el voto se registra por primera vez
+      setTimeout(sndSuccess, 180);
+    }
+  }
+
+  /* ====================================================================
+     IDIOMA
+     ==================================================================== */
+  function selectLang(item) {
+    sndSelect();
+    item.parentElement.querySelectorAll('.lang-item').forEach(l => l.classList.remove('active'));
+    item.classList.add('active');
+  }
+
+  /* ====================================================================
+     CONGRESO INTERACTIVO - GENERAR ASIENTOS
+     Datos reales: LXVIII Legislatura Federal (2024-2027)
+     Representación de Chihuahua en el Congreso de la Unión:
+     3 Senadores + 22 Diputados de mayoría + 11 Plurinominales = 36 total
+     Distribución: MORENA 15 · PAN 14 · PRI 3 · MC 2 · PT 1 · PVEM 1
+     Votación simulada sobre "Ley Ingrid" (Leticia Ortega, MORENA)
+     ==================================================================== */
+  const representantes = [
+    // SENADORES (3)
+    { name: 'Andrea Chávez Treviño',               party: 'MORENA', dist: 'Senadora',                       vote: 'fav' },
+    { name: 'Juan Carlos Loera de la Rosa',        party: 'MORENA', dist: 'Senador',                        vote: 'fav' },
+    { name: 'Mario Humberto Vázquez Robles',       party: 'PAN',    dist: 'Senador',                        vote: 'con' },
+
+    // DIPUTADOS DE MAYORÍA RELATIVA (22)
+    { name: 'Yesenia Guadalupe Reyes Calzadías',   party: 'PAN',    dist: 'Dip. Dist. I · N. Casas Grandes', vote: 'con' },
+    { name: 'Leticia Ortega Máynez',               party: 'MORENA', dist: 'Dip. Dist. II · Juárez',          vote: 'fav' },
+    { name: 'Óscar Daniel Avitia Arellanes',       party: 'MORENA', dist: 'Dip. Dist. III · Juárez',         vote: 'fav' },
+    { name: 'Rosana Díaz Reyes',                   party: 'MORENA', dist: 'Dip. Dist. IV · Juárez',          vote: 'fav' },
+    { name: 'Edna Xóchitl Contreras Herrera',      party: 'PAN',    dist: 'Dip. Dist. V · Juárez',           vote: 'con' },
+    { name: 'Irlanda Dominique Márquez Nolasco',   party: 'PT',     dist: 'Dip. Dist. VI · Juárez',          vote: 'fav' },
+    { name: 'Elizabeth Guzmán Argueta',            party: 'MORENA', dist: 'Dip. Dist. VII · Juárez',         vote: 'fav' },
+    { name: 'Edin Cuauhtémoc Estrada Sotelo',      party: 'MORENA', dist: 'Dip. Dist. VIII · Juárez',        vote: 'fav' },
+    { name: 'Magdalena Rentería Pérez',            party: 'MORENA', dist: 'Dip. Dist. IX · Juárez',          vote: 'fav' },
+    { name: 'María Antonieta Pérez Reyes',         party: 'MORENA', dist: 'Dip. Dist. X · Juárez',           vote: 'fav' },
+    { name: 'Ismael Pérez Pavía',                  party: 'PAN',    dist: 'Dip. Dist. XI · Meoqui',          vote: 'fav' },
+    { name: 'Nancy Janeth Frías Frías',            party: 'PAN',    dist: 'Dip. Dist. XII · Chihuahua',      vote: 'abs' },
+    { name: 'Jaime Torres Amaya',                  party: 'PAN',    dist: 'Dip. Dist. XIII · Guerrero',      vote: 'fav' },
+    { name: 'Saúl Mireles Corral',                 party: 'PAN',    dist: 'Dip. Dist. XIV · Cuauhtémoc',     vote: 'fav' },
+    { name: 'Joceline Vega Vargas',                party: 'PAN',    dist: 'Dip. Dist. XV · Chihuahua',       vote: 'con' },
+    { name: 'Carla Yamileth Rivas Martínez',       party: 'PAN',    dist: 'Dip. Dist. XVI · Chihuahua',      vote: 'con' },
+    { name: 'Carlos Alfredo Olson San Vicente',    party: 'PAN',    dist: 'Dip. Dist. XVII · Chihuahua',     vote: 'con' },
+    { name: 'José Alfredo Chávez Madrid',          party: 'PAN',    dist: 'Dip. Dist. XVIII · Chihuahua',    vote: 'abs' },
+    { name: 'Roberto Marcelino Carreón Huitrón',   party: 'PAN',    dist: 'Dip. Dist. XIX · Delicias',       vote: 'con' },
+    { name: 'Arturo Zubía Fernández',              party: 'PAN',    dist: 'Dip. Dist. XX · Camargo',         vote: 'abs' },
+    { name: 'Guillermo P. Ramírez Gutiérrez',      party: 'PRI',    dist: 'Dip. Dist. XXI · Parral',         vote: 'fav' },
+    { name: 'Roberto Arturo Medina Aguirre',       party: 'PRI',    dist: 'Dip. Dist. XXII · Guachochi',     vote: 'con' },
+
+    // PLURINOMINALES (11)
+    { name: 'Alma Yesenia Portillo Lerma',         party: 'MC',     dist: 'Dip. Plurinominal',               vote: 'fav' },
+    { name: 'América Victoria Aguilar Gil',        party: 'MORENA', dist: 'Dip. Plurinominal',               vote: 'fav' },
+    { name: 'Brenda Francisca Ríos Prieto',        party: 'MORENA', dist: 'Dip. Plurinominal',               vote: 'fav' },
+    { name: 'Edith Palma Ontiveros',               party: 'MORENA', dist: 'Dip. Plurinominal',               vote: 'abs' },
+    { name: 'Francisco Adrián Sánchez Villegas',   party: 'MC',     dist: 'Dip. Plurinominal',               vote: 'con' },
+    { name: 'Herminia Gómez Carrasco',             party: 'MORENA', dist: 'Dip. Plurinominal',               vote: 'fav' },
+    { name: 'Jael Argüelles Díaz',                 party: 'MORENA', dist: 'Dip. Plurinominal',               vote: 'fav' },
+    { name: 'Jorge Carlos Soto Prieto',            party: 'PAN',    dist: 'Dip. Plurinominal',               vote: 'con' },
+    { name: 'José Luis Villalobos García',         party: 'PRI',    dist: 'Dip. Plurinominal',               vote: 'abs' },
+    { name: 'Octavio Javier Borunda Quevedo',      party: 'PVEM',   dist: 'Dip. Plurinominal',               vote: 'abs' },
+    { name: 'Pedro Torres Estrada',                party: 'MORENA', dist: 'Dip. Plurinominal',               vote: 'con' }
+  ];
+
+  // Generar hemiciclo SVG: 3 hileras concéntricas (10 + 12 + 14 = 36 asientos)
+  function generarHemiciclo() {
+    const seatsGroup = document.getElementById('seats');
+    if (!seatsGroup) return;
+    seatsGroup.innerHTML = '';
+
+    const centerX = 170;
+    const centerY = 190;
+    const rings = [
+      { r: 55, count: 10 },
+      { r: 88, count: 12 },
+      { r: 121, count: 14 }
+    ];
+
+    let seatIndex = 0;
+    rings.forEach((ring, ringIdx) => {
+      for (let i = 0; i < ring.count; i++) {
+        if (seatIndex >= representantes.length) return;
+        const rep = representantes[seatIndex];
+
+        // Distribuir asientos en semicírculo (de 180° a 360°, o sea de izquierda a derecha por arriba)
+        // Usamos π como inicio para hemiciclo
+        const angle = Math.PI + (Math.PI * i / (ring.count - 1));
+        const x = centerX + ring.r * Math.cos(angle);
+        const y = centerY + ring.r * Math.sin(angle);
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        circle.setAttribute('r', '6');
+        circle.setAttribute('class', `seat ${rep.vote}`);
+        circle.setAttribute('data-name', rep.name);
+        circle.setAttribute('data-party', rep.party);
+        circle.setAttribute('data-dist', rep.dist);
+        circle.setAttribute('data-vote', rep.vote);
+
+        circle.addEventListener('mouseenter', mostrarTooltip);
+        circle.addEventListener('mouseleave', ocultarTooltip);
+        circle.addEventListener('click', mostrarTooltip);
+
+        seatsGroup.appendChild(circle);
+        seatIndex++;
+      }
+    });
+  }
+
+  let _lastHoverSound = 0;
+  function mostrarTooltip(e) {
+    // Sonido de "pluck" sutil al pasar sobre asientos (con throttling)
+    const now = performance.now();
+    if (now - _lastHoverSound > 60) {
+      sndHover();
+      _lastHoverSound = now;
+    }
+
+    const tooltip = document.getElementById('tooltip');
+    const seat = e.target;
+    const name = seat.getAttribute('data-name');
+    const party = seat.getAttribute('data-party');
+    const dist = seat.getAttribute('data-dist');
+    const vote = seat.getAttribute('data-vote');
+    const voteText = vote === 'fav' ? 'A FAVOR' : vote === 'con' ? 'EN CONTRA' : 'ABSTENCIÓN';
+
+    tooltip.querySelector('strong').textContent = name;
+    tooltip.querySelector('.tt-meta').textContent = `${party} · ${dist}`;
+    const voteEl = tooltip.querySelector('.tt-vote');
+    voteEl.className = `tt-vote ${vote}`;
+    voteEl.textContent = voteText;
+
+    // Posicionar tooltip relativo al SVG container
+    const svgRect = document.getElementById('congreso-svg').getBoundingClientRect();
+    const wrapRect = document.querySelector('.congreso-wrap').getBoundingClientRect();
+    const seatRect = seat.getBoundingClientRect();
+
+    tooltip.style.left = (seatRect.left + seatRect.width / 2 - wrapRect.left) + 'px';
+    tooltip.style.top = (seatRect.top - wrapRect.top) + 'px';
+    tooltip.style.opacity = '1';
+  }
+
+  function ocultarTooltip() {
+    setTimeout(() => {
+      document.getElementById('tooltip').style.opacity = '0';
+    }, 100);
+  }
+
+  /* ====================================================================
+     PANELES LATERALES DINÁMICOS
+     ==================================================================== */
+  // Biblioteca de íconos SVG en estilo de marca (line-art, stroke 1.8)
+  const ICONS = {
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v5c0 4.5-3.2 8.5-8 10-4.8-1.5-8-5.5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/><circle cx="12" cy="12" r="2.2"/></svg>',
+    vote: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l3 3 5-6"/><path d="M14 8h6M14 13h6M14 18h4"/></svg>',
+    fingerprint: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12a6 6 0 0 1 12 0v2"/><path d="M8.5 10.5a3.5 3.5 0 0 1 7 0v4"/><path d="M12 11v6"/><path d="M9 16c.5 2 1 3 1.5 4"/><path d="M15 16c-.3 2-.7 3-1.2 4"/><path d="M5 9a7 7 0 0 1 13.5-1.5"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="3"/><path d="M10 13l9-9"/><path d="M16 7l3 3"/><path d="M14 9l2 2"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M9 6l1.5-2h3L15 6"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="7"/><rect x="11" y="7" width="3" height="11"/><rect x="16" y="14" width="3" height="4"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>',
+    headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-4a8 8 0 0 1 16 0v4"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 3 4 6.5 4 9s-1.5 6-4 9c-2.5-3-4-6.5-4-9s1.5-6 4-9z"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.5c2.5.3 4.3 2 5 5.5"/></svg>',
+    filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 9v6l-4-2v-4z"/></svg>',
+    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2"/></svg>',
+    bars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h16M4 17h7"/></svg>',
+    building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M9 21V10"/><path d="M13 21V10"/><path d="M17 21V10"/><path d="M19 21V10"/><path d="M3 10h18"/><path d="M4 10l8-4 8 4"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 18l9 5 9-5"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+  };
+
+  // Contenido por pantalla
+  const PANEL_CONTENT = {
+    splash: {
+      left: {
+        eyebrow: 'ÁGORA · IEEC 2026',
+        title: 'Tu voz en el <em>Congreso</em>.',
+        desc: 'Sin perder tu identidad.',
+        pills: ['Anónimo', 'IA explicativa', 'Rarámuri']
+      },
+      right: {
+        eyebrow: 'Bienvenida',
+        title: 'La <em>ágora</em> digital de Chihuahua',
+        summary: 'Plaza pública del siglo XXI.',
+        features: [
+          { icon: 'shield', title: 'Anonimato total', desc: 'Cero vínculo con tu identidad.' },
+          { icon: 'sparkle', title: 'IA explicativa', desc: 'Resumen, podcast y traducción.' }
+        ]
+      }
+    },
+    login: {
+      left: {
+        eyebrow: 'Acceso',
+        title: 'Sólo tu <em>clave de elector</em>.',
+        desc: 'Validamos tu sección. No tu identidad.',
+        pills: ['Clave INE', 'Biometría', 'Mínimo dato']
+      },
+      right: {
+        eyebrow: 'Inicio de sesión',
+        title: 'Identidad <em>protegida</em>',
+        summary: 'Sin redes sociales. Sólo padrón electoral.',
+        features: [
+          { icon: 'fingerprint', title: 'Biometría', desc: 'Huella o Face ID.' },
+          { icon: 'shield', title: 'Cero datos extra', desc: 'Ni email, ni teléfono, ni nombre.' }
+        ]
+      }
+    },
+    register: {
+      left: {
+        eyebrow: 'Registro',
+        title: 'Tu cuenta <em>en 60 segundos</em>.',
+        desc: 'Escanea tu INE o escríbelo.',
+        pills: ['Escaneo INE', 'Sin foto guardada', 'Sección electoral']
+      },
+      right: {
+        eyebrow: 'Crear cuenta',
+        title: 'Tu INE <em>no se guarda</em>',
+        summary: 'Sólo se valida, jamás se almacena.',
+        features: [
+          { icon: 'camera', title: 'Escaneo OCR', desc: 'Una sola foto. Imagen efímera.' },
+          { icon: 'lock', title: 'Contraseña fuerte', desc: 'Letra, número y símbolo.' }
+        ]
+      }
+    },
+    home: {
+      left: {
+        eyebrow: 'Inicio',
+        title: 'El Congreso, <em>en tu bolsillo</em>.',
+        desc: 'Iniciativas activas. Votación en vivo.',
+        pills: ['Sección 0824', 'En vivo', 'Acciones rápidas']
+      },
+      right: {
+        eyebrow: 'Pantalla principal',
+        title: 'Tu <em>feed</em> legislativo',
+        summary: 'Personalizado por sección electoral.',
+        features: [
+          { icon: 'doc', title: 'Iniciativas activas', desc: 'Lo que se debate ahora.' },
+          { icon: 'chart', title: 'Votación en vivo', desc: 'Resultado ciudadano en tiempo real.' }
+        ]
+      }
+    },
+    iniciativa: {
+      left: {
+        eyebrow: 'Iniciativa',
+        title: 'La ley, en <em>lenguaje claro</em>.',
+        desc: 'Seis vistas con IA.',
+        pills: ['Resumen', 'Diagrama', 'Podcast', 'Rarámuri', 'Búsqueda IA']
+      },
+      right: {
+        eyebrow: 'Detalle de ley',
+        title: 'Seis formas de <em>entender</em>',
+        summary: 'La ley accesible a cualquier ciudadano.',
+        features: [
+          { icon: 'sparkle', title: 'Resumen IA', desc: 'Texto técnico en una cuartilla.' },
+          { icon: 'globe', title: 'Lenguas originarias', desc: 'Rarámuri, pima, tepehuano.' }
+        ]
+      }
+    },
+    representantes: {
+      left: {
+        eyebrow: 'Representantes',
+        title: '¿Quiénes <em>votan por ti</em>?',
+        desc: '33 diputados y senadores.',
+        pills: ['Por partido', 'Coincidencia', 'Historial']
+      },
+      right: {
+        eyebrow: 'Tu congreso',
+        title: 'Conoce a tus <em>diputados</em>',
+        summary: 'Cada uno con su afinidad personal.',
+        features: [
+          { icon: 'users', title: 'Padrón completo', desc: 'Distritos, plurinominales y senadores.' },
+          { icon: 'chart', title: 'Coincidencia', desc: 'Qué tan alineados están contigo.' }
+        ]
+      }
+    },
+    coincidencia: {
+      left: {
+        eyebrow: 'Coincidencia',
+        title: '<em>Descubre</em> quién te representa.',
+        desc: 'Tus votos vs. los oficiales.',
+        pills: ['Voto a voto', 'Gráfica circular', 'Por iniciativa']
+      },
+      right: {
+        eyebrow: 'Espejo legislativo',
+        title: 'Datos, <em>no discurso</em>',
+        summary: 'Métrica objetiva, basada solo en votos.',
+        features: [
+          { icon: 'target', title: 'Porcentaje global', desc: 'Afinidad con cada legislador.' },
+          { icon: 'bars', title: 'Voto a voto', desc: 'Fila por fila, transparente.' }
+        ]
+      }
+    },
+    congreso: {
+      left: {
+        eyebrow: 'Hemiciclo',
+        title: 'Mira <em>quién votó qué</em>.',
+        desc: '33 curules. Toca para ver el detalle.',
+        pills: ['Tiempo real', 'Por partido', 'Interactivo']
+      },
+      right: {
+        eyebrow: 'Congreso interactivo',
+        title: 'El pleno, <em>transparente</em>',
+        summary: 'Cada voto, visible para todos.',
+        features: [
+          { icon: 'building', title: '33 asientos', desc: 'Reproducción fiel del pleno.' },
+          { icon: 'bolt', title: 'Toca para detalle', desc: 'Nombre, partido y voto.' }
+        ]
+      }
+    },
+    perfil: {
+      left: {
+        eyebrow: 'Tu cuenta',
+        title: 'Tu <em>escudo</em> digital.',
+        desc: 'Estadísticas sin identidad.',
+        pills: ['Anónimo', 'Métricas', 'Privacidad']
+      },
+      right: {
+        eyebrow: 'Perfil ciudadano',
+        title: 'Participar <em>con escudo</em>',
+        summary: 'Tus métricas, sólo para ti.',
+        features: [
+          { icon: 'shield', title: 'Sin nombre', desc: 'Sólo tu escudo personal.' },
+          { icon: 'settings', title: 'Borrar todo', desc: 'Elimina tu cuenta en un toque.' }
+        ]
+      }
+    }
+  };
+
+  function renderSidePanels(screenName) {
+    const data = PANEL_CONTENT[screenName] || PANEL_CONTENT.splash;
+    const leftEl = document.getElementById('info-left');
+    const rightEl = document.getElementById('info-right');
+    if (!leftEl || !rightEl) return;
+
+    // Animar fuera
+    leftEl.classList.add('swapping');
+    rightEl.classList.add('swapping');
+
+    setTimeout(() => {
+      // Inyectar contenido izquierdo
+      leftEl.innerHTML = `
+        <div class="eyebrow">${data.left.eyebrow}</div>
+        <h1>${data.left.title}</h1>
+        <p>${data.left.desc}</p>
+        <div>
+          ${data.left.pills.map(p => `<span class="feature-pill"><span class="dot"></span>${p}</span>`).join('')}
+        </div>
+      `;
+
+      // Inyectar contenido derecho
+      rightEl.innerHTML = `
+        <div class="eyebrow">${data.right.eyebrow}</div>
+        <h2 class="screen-title">${data.right.title}</h2>
+        <p class="screen-summary">${data.right.summary}</p>
+        ${data.right.features.map(f => `
+          <div class="feature-block">
+            <h3><span class="feature-icon">${ICONS[f.icon] || ''}</span>${f.title}</h3>
+            <p>${f.desc}</p>
+          </div>
+        `).join('')}
+      `;
+
+      // Animar dentro
+      requestAnimationFrame(() => {
+        leftEl.classList.remove('swapping');
+        rightEl.classList.remove('swapping');
+      });
+    }, 200);
+  }
+
+  // Renderizar paneles iniciales sin animación
+  function renderSidePanelsInitial(screenName) {
+    const data = PANEL_CONTENT[screenName] || PANEL_CONTENT.splash;
+    const leftEl = document.getElementById('info-left');
+    const rightEl = document.getElementById('info-right');
+    if (!leftEl || !rightEl) return;
+
+    leftEl.innerHTML = `
+      <div class="eyebrow">${data.left.eyebrow}</div>
+      <h1>${data.left.title}</h1>
+      <p>${data.left.desc}</p>
+      <div>
+        ${data.left.pills.map(p => `<span class="feature-pill"><span class="dot"></span>${p}</span>`).join('')}
+      </div>
+    `;
+
+    rightEl.innerHTML = `
+      <div class="eyebrow">${data.right.eyebrow}</div>
+      <h2 class="screen-title">${data.right.title}</h2>
+      <p class="screen-summary">${data.right.summary}</p>
+      ${data.right.features.map(f => `
+        <div class="feature-block">
+          <h3><span class="feature-icon">${ICONS[f.icon] || ''}</span>${f.title}</h3>
+          <p>${f.desc}</p>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  // Envolver showScreen para que también actualice paneles
+  const _showScreenOriginal = showScreen;
+  showScreen = function(name) {
+    _showScreenOriginal(name);
+    renderSidePanels(name);
+  };
+
+  /* ====================================================================
+     PANTALLA DE CARGA INICIAL (BOOT) Y REVEAL DE PANELES
+     ==================================================================== */
+  function dismissBoot() {
+    const boot = document.getElementById('boot');
+    if (!boot) return;
+    boot.classList.add('fade-out');
+    setTimeout(() => { boot.style.display = 'none'; }, 800);
+  }
+
+  function revealSidePanels() {
+    const left = document.querySelector('.stage-info-left');
+    const right = document.querySelector('.stage-info-right');
+    if (left) { left.classList.add('revealed', 'revealing-first'); }
+    if (right) { right.classList.add('revealed', 'revealing-first'); }
+    // Quitar el flag de "primera entrada" tras completar la cascada
+    setTimeout(() => {
+      if (left) left.classList.remove('revealing-first');
+      if (right) right.classList.remove('revealing-first');
+    }, 1900);
+  }
+
+  /* ====================================================================
+     INICIALIZACIÓN — START OVERLAY + COREOGRAFÍA SONORA + UI SOUNDS
+     ==================================================================== */
+  function startExperience() {
+    // 1. Desbloquear AudioContext (sólo posible dentro de un gesto del usuario)
+    ensureAudio();
+
+    // 2. Ocultar el overlay de entrada
+    const overlay = document.getElementById('start-overlay');
+    if (overlay) {
+      overlay.classList.add('dismissed');
+      // Quitar del DOM después de la transición
+      setTimeout(() => { overlay.style.display = 'none'; }, 600);
+    }
+
+    // 3. Mostrar el botón de mute
+    const muteBtn = document.getElementById('mute-toggle');
+    if (muteBtn) muteBtn.classList.add('visible');
+
+    // 4. Activar las animaciones del boot
+    const boot = document.getElementById('boot');
+    if (boot) boot.classList.add('run');
+
+    // 5. Coreografía sonora del boot, en paralelo a las animaciones CSS
+    //    Cada sonido alineado al "beat" visual:
+    setTimeout(sndBootAppear,        100);  // Triángulo aparece
+    setTimeout(sndBootRotate,        900);  // Inicia la rotación 180°
+    setTimeout(sndBootSettle,       1950);  // Aterrizaje invertido
+    setTimeout(() => sndBootLetter(0), 2000); // Á
+    setTimeout(() => sndBootLetter(1), 2090); // G
+    setTimeout(() => sndBootLetter(2), 2180); // O
+    setTimeout(() => sndBootLetter(3), 2270); // R
+    setTimeout(() => sndBootLetter(4), 2360); // A
+    setTimeout(sndBootReady,        3050);  // App lista
+
+    // 6. Coreografía visual (igual que antes)
+    setTimeout(revealSidePanels, 3000);
+    setTimeout(dismissBoot,      3300);
+  }
+
+  function setupMuteToggle() {
+    const btn = document.getElementById('mute-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      btn.classList.toggle('muted', muted);
+      if (!muted) {
+        // Feedback sonoro al reactivar
+        sndMuteOff();
+      }
+    });
+  }
+
+  function setupStartOverlay() {
+    const overlay = document.getElementById('start-overlay');
+    if (!overlay) return;
+    overlay.addEventListener('click', startExperience, { once: true });
+  }
+
+  /* ====================================================================
+     DELEGACIÓN DE SONIDOS PARA UI
+     Captura clicks en cualquier botón/elemento interactivo y reproduce
+     el sonido apropiado según la categoría del elemento.
+     ==================================================================== */
+  function setupSoundDelegation() {
+    const device = document.querySelector('.device-screen');
+    if (!device) return;
+
+    device.addEventListener('click', (e) => {
+      // Asegurar audio (puede no estar inicializado si el usuario abrió devtools u otra cosa)
+      if (!audioCtx) ensureAudio();
+      if (muted) return;
+
+      const t = e.target;
+      // Elementos que ya tienen su propio sonido (no duplicar)
+      if (t.closest('.vote-btn, .tab, .lang-item, .mute-toggle, .start-overlay')) return;
+
+      // Navegación inferior
+      if (t.closest('.nav-item')) { sndNav(); return; }
+      // Botones primarios y oscuros (acciones importantes)
+      if (t.closest('.btn-primary, .btn-dark')) { sndTap(); return; }
+      // Botones secundarios y de retroceso
+      if (t.closest('.btn-secondary, .login-back, .header-action, .scan-btn')) { sndTapSoft(); return; }
+      // Filtros, pills, acciones rápidas, tarjetas tappables
+      if (t.closest('.filter-pill, .quick-action, .repr-card, .iniciativa-card, .party-pill')) { sndTap(); return; }
+      // Cualquier otro botón visible
+      if (t.closest('button')) { sndTapSoft(); }
+    });
+
+    // Hover sutil en pills/cards
+    device.addEventListener('mouseover', (e) => {
+      if (muted || !audioCtx) return;
+      const t = e.target.closest('.filter-pill, .quick-action');
+      if (!t || t.dataset.hoverSounded) return;
+      t.dataset.hoverSounded = '1';
+      setTimeout(() => delete t.dataset.hoverSounded, 200);
+      sndHover();
+    });
+  }
+
+  /* ====================================================================
+     INICIALIZACIÓN
+     ==================================================================== */
+  function bootApp() {
+    generarHemiciclo();
+    renderSidePanelsInitial('splash');
+    _showScreenOriginal('splash');
+    setupStartOverlay();
+    setupMuteToggle();
+    setupSoundDelegation();
+    // Nota: las animaciones del boot y los sonidos NO arrancan aquí.
+    // Se disparan cuando el usuario toca el start overlay (gesto requerido
+    // por las políticas de autoplay del navegador).
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootApp);
+  } else {
+    bootApp();
+  }
+</script>
+
+</body>
+</html>
